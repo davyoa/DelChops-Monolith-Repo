@@ -1,0 +1,308 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fried Rice Specify Order — Delta Chops</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#1E6F3D',
+        'warning': '#B8860B',
+        'sage-bubble': '#7FA985',
+        'light-primary': '#11371E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D3E4D3',
+        'light-on-primary-container': '#11371E',
+        'light-secondary': '#536254',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4F5E3',
+        'light-on-secondary-container': '#253428',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#112216',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#112216',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F8F4',
+        'light-surface-container': '#EDF3EE',
+        'light-surface-container-high': '#E1ECE3',
+        'light-surface-variant': '#DEE4DB',
+        'light-on-surface-variant': '#4A5A4D',
+        'light-outline': '#727971',
+        'light-outline-variant': '#C8D5CA',
+        'dark-primary': '#A7D1AD',
+        'dark-on-primary': '#11371E',
+        'dark-primary-container': '#294E33',
+        'dark-on-primary-container': '#D0FCD6',
+        'dark-secondary': '#BACBBA',
+        'dark-on-secondary': '#253428',
+        'dark-secondary-container': '#3B4A3D',
+        'dark-on-secondary-container': '#E4F5E3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E2E3DE',
+        'dark-surface': '#121412',
+        'dark-on-surface': '#E2E3DE',
+        'dark-surface-container-lowest': '#0C0F0C',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282B28',
+        'dark-surface-variant': '#424942',
+        'dark-on-surface-variant': '#C1C8BF',
+        'dark-outline': '#8C938A',
+        'dark-outline-variant': '#424942',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-light-surface pb-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="relative w-full h-56 overflow-hidden rounded-b-xl">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6M90_7-p_rgUU8-rHv5hu-2VrCPGqR0C5vS8YZ3lCbJ6IiJXmR2MLZd0hK_C6RI48e5SQNfAdepkhZ67ZzClRP9-Ht9cX3r2zTpJwmfjJvkL0Tpo2D8SM3v6Bmh5nQlWdpc09PacGmFM-bHYLBYlrUMr4CjeWHbcFNk2P2MNWGdcHnumF7mNC4MymARWaAJ6bqP1xss5im3nwlcLWk13Mq8B8vtbeDX6_hFAYQ-yw6KsP454o86oy" alt="Fried Rice" class="w-full h-full object-cover">
+      <a href="../iklina-menu/IklinaMenu.html" aria-label="Back to menu" class="absolute top-gutter-lg left-gutter-lg inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      </a>
+    </div>
+
+    <div class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+      <h1 class="font-headline text-headline-lg-mobile text-center text-light-primary tracking-wide" data-design-text-token="headline-lg-mobile">FRIED RICE</h1>
+
+      <!-- Two-Option Ordering Selector -->
+      <div class="grid grid-cols-2 rounded-full bg-light-surface-container border border-light-outline-variant p-gutter-xs" role="tablist" aria-label="Order mode">
+        <button id="tab-standard" type="button" role="tab" aria-selected="false" onclick="setOrderMode(&#39;standard&#39;)" class="rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+          <span data-design-text-token="label-sm">Standard Plate</span>
+        </button>
+        <button id="tab-custom" type="button" role="tab" aria-selected="true" onclick="setOrderMode(&#39;custom&#39;)" class="rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-sm">
+          <span data-design-text-token="label-sm">Customize Order</span>
+        </button>
+      </div>
+
+      <!-- Standard Plate Panel (hidden when Customize Order is active) -->
+      <div id="panel-standard" hidden class="flex flex-col gap-gutter-sm">
+        <div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Standard Fried Rice Plate</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Rice, Fried Chicken, Boiled Egg, Salad &amp; Shito</span>
+          </div>
+          <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+            <span class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">GHS 40.00</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" aria-label="Decrease plate quantity" class="w-6 h-6 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">remove</span>
+              </button>
+              <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">1</span>
+              <button type="button" aria-label="Increase plate quantity" class="w-6 h-6 rounded-full flex items-center justify-center text-light-primary hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-custom" class="flex flex-col gap-gutter-sm">
+        <div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-[24px] text-light-primary">rice_bowl</span>
+            <div class="flex flex-col">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Cup of Rice</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">A small bowl of rice</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-gutter-xs">
+            <span class="font-title text-title-sm text-light-on-surface tabular-nums" data-design-text-token="title-sm">GHS 5.00</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" aria-label="Decrease quantity" class="w-6 h-6 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">remove</span>
+              </button>
+              <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">1</span>
+              <button type="button" aria-label="Increase quantity" class="w-6 h-6 rounded-full flex items-center justify-center text-light-primary hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-[24px] text-light-primary">kebab_dining</span>
+            <div class="flex flex-col">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Chicken</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Fried chicken</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-gutter-xs">
+            <span class="font-title text-title-sm text-light-on-surface tabular-nums" data-design-text-token="title-sm">GHS 15.00</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" aria-label="Decrease quantity" class="w-6 h-6 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">remove</span>
+              </button>
+              <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">1</span>
+              <button type="button" aria-label="Increase quantity" class="w-6 h-6 rounded-full flex items-center justify-center text-light-primary hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-[24px] text-light-primary">egg</span>
+            <div class="flex flex-col">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Eggs</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Boiled eggs</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-gutter-xs">
+            <span class="font-title text-title-sm text-light-on-surface tabular-nums" data-design-text-token="title-sm">GHS 4.00</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" aria-label="Decrease quantity" class="w-6 h-6 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">remove</span>
+              </button>
+              <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">1</span>
+              <button type="button" aria-label="Increase quantity" class="w-6 h-6 rounded-full flex items-center justify-center text-light-primary hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-[24px] text-light-primary">eco</span>
+            <div class="flex flex-col">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Salad</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">With ketchup and mayonnaise</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-gutter-xs">
+            <span class="font-title text-title-sm text-light-on-surface tabular-nums" data-design-text-token="title-sm">GHS 5.00</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" aria-label="Decrease quantity" class="w-6 h-6 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">remove</span>
+              </button>
+              <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">1</span>
+              <button type="button" aria-label="Increase quantity" class="w-6 h-6 rounded-full flex items-center justify-center text-light-primary hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-custom-chips" class="grid grid-cols-3 gap-gutter-sm">
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center gap-gutter-xs hover:bg-light-surface-container-low">
+          <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Shito</span>
+          <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">add_box</span>
+        </button>
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center gap-gutter-xs hover:bg-light-surface-container-low">
+          <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Green sauce</span>
+          <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">add_box</span>
+        </button>
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center gap-gutter-xs hover:bg-light-surface-container-low">
+          <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Stew</span>
+          <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">add_box</span>
+        </button>
+      </div>
+
+      <a href="../order-price-popup/OrderPricePopup.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary">
+        <span data-design-text-token="label-lg">Go to Checkout</span>
+      </a>
+    </div>
+  </main>
+  <script>
+    function setOrderMode(mode) {
+      const isStandard = mode === 'standard';
+      const tabStandard = document.getElementById('tab-standard');
+      const tabCustom = document.getElementById('tab-custom');
+      const panelStandard = document.getElementById('panel-standard');
+      const panelCustom = document.getElementById('panel-custom');
+      const panelChips = document.getElementById('panel-custom-chips');
+      panelStandard.hidden = !isStandard;
+      panelCustom.hidden = isStandard;
+      panelChips.hidden = isStandard;
+      tabStandard.setAttribute('aria-selected', String(isStandard));
+      tabCustom.setAttribute('aria-selected', String(!isStandard));
+      tabStandard.className = isStandard
+        ? 'rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-sm'
+        : 'rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface';
+      tabCustom.className = !isStandard
+        ? 'rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-sm'
+        : 'rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface';
+    }
+  </script>
+
+
+</body></html>

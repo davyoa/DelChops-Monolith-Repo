@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Home — Delta Chops</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#1E6F3D',
+        'warning': '#B8860B',
+        'sage-bubble': '#7FA985',
+        'light-primary': '#11371E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D3E4D3',
+        'light-on-primary-container': '#11371E',
+        'light-secondary': '#536254',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4F5E3',
+        'light-on-secondary-container': '#253428',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#112216',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#112216',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F8F4',
+        'light-surface-container': '#EDF3EE',
+        'light-surface-container-high': '#E1ECE3',
+        'light-surface-variant': '#DEE4DB',
+        'light-on-surface-variant': '#4A5A4D',
+        'light-outline': '#727971',
+        'light-outline-variant': '#C8D5CA',
+        'dark-primary': '#A7D1AD',
+        'dark-on-primary': '#11371E',
+        'dark-primary-container': '#294E33',
+        'dark-on-primary-container': '#D0FCD6',
+        'dark-secondary': '#BACBBA',
+        'dark-on-secondary': '#253428',
+        'dark-secondary-container': '#3B4A3D',
+        'dark-on-secondary-container': '#E4F5E3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E2E3DE',
+        'dark-surface': '#121412',
+        'dark-on-surface': '#E2E3DE',
+        'dark-surface-container-lowest': '#0C0F0C',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282B28',
+        'dark-surface-variant': '#424942',
+        'dark-on-surface-variant': '#C1C8BF',
+        'dark-outline': '#8C938A',
+        'dark-outline-variant': '#424942',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- App Shell Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Home</h1>
+      <div class="flex items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary pl-gutter-md pr-gutter-xs py-gutter-xs">
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Customer</span>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA2535fdCRAiVlL8glqLl6suN-Py88w2UQQKfK5WahOdslCGdudcWAkCf75vgY547nQ2_3wYyTMifVo05eSA2QzFEy4mdhM_EbpfvEUIhEyq6EO9kyYeCbQbpVCVT7rXCP8RUOFVYuIKymwNTEzbX7fTSDiCtCzhLX8-dk7U7OaWNUx79b-5JoVZzK5cAIx-qmv7oHCKZhwIj_MqoAHQrgxP7YwtZfaC92BBNHGDsW1KlUAaD7sdtN8otY" alt="Customer avatar" class="w-6 h-6 rounded-full object-cover bg-light-surface">
+        </div>
+        <a href="../messages/Messages.html" aria-label="Messages" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[22px]">chat_bubble_outline</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin pb-section flex flex-col gap-section">
+      <!-- Search Bar -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="search" class="flex items-center gap-gutter-sm w-full rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-lg py-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">search</span>
+        <input type="search" placeholder="Search for spots..." class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+      </label>
+
+      <!-- Categories -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Categories</h2>
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">All Spots</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Dishes</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Snacks</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Drinks</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Fruits</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Offers</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Popular Spot near you -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Popular Spot near you</h2>
+          <a href="../iklina-menu/IklinaMenu.html" aria-label="See popular spots" class="text-light-on-surface hover:text-light-primary">
+            <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <a href="../iklina-menu/IklinaMenu.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden flex flex-col transition-colors duration-state-change hover:bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCqIe7-orC8AZQugcK3YHJtJdyyx-VnW06oJee0gLnQ9jlm7ggrZxSWqYMTHEmaMAi55HYe9lN0hLbFHcoINVnAlQxaxxEfzISDZwJOSWn3g24KXmZSTytXp6picZTHkv8imFbOCFHp7sgeecMvi5uzhWEJVrZaaXvcHQ8oxJk44PZevMMx-j3avKN07DoANkukpZ4xQvUmKeq9_IycsEGBnVK1P2aWpUYVbjx-UbE9gEkJTg" alt="Iklina Kitchen Jollof" class="w-full h-32 object-cover">
+            <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">IKLINA KITCHEN</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Smoky party jollof, fried rice, and grilled chicken.</p>
+            </div>
+          </a>
+
+          <a href="../iklina-menu/IklinaMenu.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden flex flex-col transition-colors duration-state-change hover:bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBPrZ3216E5bk2O04z7HztDjIvQjl_cIc6PC6GoAM7d3bOOECyCoOQ0FMgT4PELFpD4D1s631KOJQ5vO9MVnW5bHsiwTFJ9nOd5f46PotyKZNXdz9KObZTLY9PT4Q8hS5Nq5vTzvMMpRovxYKbIUJc0-a3I33V2ou4-K1sWQ7lPoc5tTNKEHcDRUGmmmCHMXTu7_1dTv-2baGVxVFIcRvYinnEzmQV7bxpMKXDjYUCKoaR7k2BMBjb175yW-ovYdm8" alt="Check Check City" class="w-full h-32 object-cover">
+            <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Check Check City</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Freshly wok-fried rice, noodles, and spicy wings.</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- All spots -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">All spots</h2>
+          <a href="../iklina-menu/IklinaMenu.html" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-sm">View more</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <a href="../iklina-menu/IklinaMenu.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex items-center gap-gutter-md hover:bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCqIe7-orC8AZQugcK3YHJtJdyyx-VnW06oJee0gLnQ9jlm7ggrZxSWqYMTHEmaMAi55HYe9lN0hLbFHcoINVnAlQxaxxEfzISDZwJOSWn3g24KXmZSTytXp6picZTHkv8imFbOCFHp7sgeecMvi5uzhWEJVrZaaXvcHQ8oxJk44PZevMMx-j3avKN07DoANkukpZ4xQvUmKeq9_IycsEGBnVK1P2aWpUYVbjx-UbE9gEkJTg" alt="Champion Kitchen" class="w-12 h-12 rounded-sm object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Champion Kitchen</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Central University Cafeteria</p>
+            </div>
+          </a>
+
+          <a href="../iklina-menu/IklinaMenu.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex items-center gap-gutter-md hover:bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAOXZWCD1yU0Y3G_8zpVDslzFM4ERCOUPuJewN5scXXTGH9SHxZM-2_O_VBUoErNoKjCH3UBPY0AkeohG1eib-l672rvLMGVyQx31nQV9hlhI328dksrnUnYAbdi0Uebr6TIaWA4b9_bH8wbpnUnePiI8ZyE0T3OlDbWFr2FF_OfR3GqRt_j9VlWQ6d-qpteu3rWdJd4yaD_U24oYt4n8PnpUayMgp22L6m0GaZxWCAuYGhqCE" alt="Iklina Kitchen" class="w-12 h-12 rounded-sm object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Iklina Kitchen</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Central University Cafeteria</p>
+            </div>
+          </a>
+
+          <a href="../iklina-menu/IklinaMenu.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex items-center gap-gutter-md hover:bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6M90_7-p_rgUU8-rHv5hu-2VrCPGqR0C5vS8YZ3lCbJ6IiJXmR2MLZd0hK_C6RI48e5SQNfAdepkhZ67ZzClRP9-Ht9cX3r2zTpJwmfjJvkL0Tpo2D8SM3v6Bmh5nQlWdpc09PacGmFM-bHYLBYlrUMr4CjeWHbcFNk2P2MNWGdcHnumF7mNC4MymARWaAJ6bqP1xss5im3nwlcLWk13Mq8B8vtbeDX6_hFAYQ-yw6KsP454o86oy" alt="Joesam Kitchen" class="w-12 h-12 rounded-sm object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Joesam Kitchen</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Central University Cafeteria</p>
+            </div>
+          </a>
+
+          <a href="../iklina-menu/IklinaMenu.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex items-center gap-gutter-md hover:bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDn2iMQMBhG0o3vfztjovpHi16Uj45MoSEGqlQvuCU-Z7MJ9ku_Xk-ZT0T9UC0ZJ8iFedmmdwC7JKFyvfTKGjOR_uYd1t1Ku8lZhJ83UNNOVNYAZyut7mVGfF-iMpM6W4UvZf_0X2_CiawakJcGObUxdH_dyGJU-4o-NcBEBCReiJOmNEeMgZeI4RrBSXG0AWmcR7wOqQN5mUnVv9N0T2NwqjQWTdqc4k5TMzRuaBKHmEJCauJ9" alt="Perfect Kitchen" class="w-12 h-12 rounded-sm object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Perfect Kitchen</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Blue Hostel Junction</p>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Anchored Bottom Navigation -->
+    <nav class="sticky bottom-0 z-30 bg-light-surface border-t border-light-outline-variant px-gutter-md py-gutter-sm grid grid-cols-4 items-center">
+      <a href="../customer-home/CustomerHome.html" class="flex flex-col items-center gap-gutter-xs text-light-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="../iklina-menu/IklinaMenu.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">storefront</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Shops</span>
+      </a>
+      <a href="../customer-orders/CustomerOrders.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">shopping_cart</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Orders</span>
+      </a>
+      <a href="../customer-profile/CustomerProfile.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA2535fdCRAiVlL8glqLl6suN-Py88w2UQQKfK5WahOdslCGdudcWAkCf75vgY547nQ2_3wYyTMifVo05eSA2QzFEy4mdhM_EbpfvEUIhEyq6EO9kyYeCbQbpVCVT7rXCP8RUOFVYuIKymwNTEzbX7fTSDiCtCzhLX8-dk7U7OaWNUx79b-5JoVZzK5cAIx-qmv7oHCKZhwIj_MqoAHQrgxP7YwtZfaC92BBNHGDsW1KlUAaD7sdtN8otY" alt="Profile" class="w-6 h-6 rounded-full object-cover border border-light-outline-variant">
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>
