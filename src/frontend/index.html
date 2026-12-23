@@ -1,131 +1,13 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Delta Chops — Skip the Queue</title>
+  <title>Delta Chops â€” Skip the Queue</title>
 
   <!-- Tailwind CSS CDN with wireframe design tokens -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'success': '#1E6F3D',
-        'warning': '#B8860B',
-        'sage-bubble': '#7FA985',
-        'light-primary': '#11371E',
-        'light-on-primary': '#FFFFFF',
-        'light-primary-container': '#D3E4D3',
-        'light-on-primary-container': '#11371E',
-        'light-secondary': '#536254',
-        'light-on-secondary': '#FFFFFF',
-        'light-secondary-container': '#E4F5E3',
-        'light-on-secondary-container': '#253428',
-        'light-error': '#BA1A1A',
-        'light-on-error': '#FFFFFF',
-        'light-error-container': '#FFDAD6',
-        'light-on-error-container': '#93000A',
-        'light-background': '#FFFFFF',
-        'light-on-background': '#112216',
-        'light-surface': '#FFFFFF',
-        'light-on-surface': '#112216',
-        'light-surface-container-lowest': '#FFFFFF',
-        'light-surface-container-low': '#F4F8F4',
-        'light-surface-container': '#EDF3EE',
-        'light-surface-container-high': '#E1ECE3',
-        'light-surface-variant': '#DEE4DB',
-        'light-on-surface-variant': '#4A5A4D',
-        'light-outline': '#727971',
-        'light-outline-variant': '#C8D5CA',
-        'dark-primary': '#A7D1AD',
-        'dark-on-primary': '#11371E',
-        'dark-primary-container': '#294E33',
-        'dark-on-primary-container': '#D0FCD6',
-        'dark-secondary': '#BACBBA',
-        'dark-on-secondary': '#253428',
-        'dark-secondary-container': '#3B4A3D',
-        'dark-on-secondary-container': '#E4F5E3',
-        'dark-error': '#FFB4AB',
-        'dark-on-error': '#690005',
-        'dark-error-container': '#93000A',
-        'dark-on-error-container': '#FFDAD6',
-        'dark-background': '#121412',
-        'dark-on-background': '#E2E3DE',
-        'dark-surface': '#121412',
-        'dark-on-surface': '#E2E3DE',
-        'dark-surface-container-lowest': '#0C0F0C',
-        'dark-surface-container-low': '#1A1C1A',
-        'dark-surface-container': '#1E201E',
-        'dark-surface-container-high': '#282B28',
-        'dark-surface-variant': '#424942',
-        'dark-on-surface-variant': '#C1C8BF',
-        'dark-outline': '#8C938A',
-        'dark-outline-variant': '#424942',
-      },
-      borderRadius: {
-        'sm': '8px',
-        'DEFAULT': '12px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '24px',
-        'full': '9999px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '12px',
-        'gutter-lg': '16px',
-        'gutter-xl': '20px',
-        'section': '24px',
-        'page-margin': '20px',
-      },
-      fontFamily: {
-        'display': ['"Alata"', 'sans-serif'],
-        'headline': ['"Alata"', 'sans-serif'],
-        'title': ['"Instrument Sans"', 'sans-serif'],
-        'body': ['"Instrument Sans"', 'sans-serif'],
-        'label': ['"Instrument Sans"', 'sans-serif'],
-        'mono': ['"Red Hat Mono"', 'monospace'],
-      },
-      fontSize: {
-        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
-        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
-        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
-        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
-        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
-        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
-        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
-        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
-        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
-      },
-      transitionDuration: {
-        'state-change': '120ms',
-        'surface-enter': '220ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
+  <script src="js/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
@@ -133,6 +15,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; } img { max-width: 100%; height: auto; display: block; }</style>
 
   <!-- Alpine.js -->
+  <script defer src="js/store.js"></script>
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
   <!-- htmx (placeholder endpoints for future backend swaps) -->
@@ -150,7 +33,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-col items-center text-center gap-gutter-xs">
         <h1 class="font-headline text-display-lg-mobile text-light-primary tracking-tight">Delta Chops</h1>
         <p class="font-body text-body-lg text-light-on-surface-variant">Skips the Queue</p>
-        <p class="font-body text-body-sm text-light-on-surface-variant pt-gutter-xs">Browse Campus Spots · Pay Ahead · Skip the Queue</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant pt-gutter-xs">Browse Campus Spots Â· Pay Ahead Â· Skip the Queue</p>
       </div>
     </div>
 
@@ -269,7 +152,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <label class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-md text-light-on-surface">Password</span>
           <div class="flex items-center rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
-            <input type="password" x-model="loginPassword" value="••••••••••" required class="w-full bg-transparent border-0 px-0 py-gutter-sm font-body text-body-md text-light-on-surface focus:ring-0">
+            <input type="password" x-model="loginPassword" value="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required class="w-full bg-transparent border-0 px-0 py-gutter-sm font-body text-body-md text-light-on-surface focus:ring-0">
             <button type="button" aria-label="Toggle password visibility" class="text-light-on-surface-variant hover:text-light-on-surface">
               <span class="material-symbols-outlined text-[20px]">visibility</span>
             </button>
@@ -423,21 +306,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Standard Plate Panel -->
       <div x-show="orderMode === 'standard'" class="flex flex-col gap-gutter-sm">
         <template x-for="item in standardItems" :key="item.id">
-          <div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs min-w-0">
-              <span class="font-title text-title-md text-light-on-surface" x-text="item.name"></span>
-              <span class="font-body text-body-sm text-light-on-surface-variant" x-text="item.desc"></span>
-            </div>
-            <div class="flex flex-col items-end gap-gutter-xs shrink-0">
-              <span class="font-title text-title-md text-light-primary tabular-nums" x-text="formatMoney(item.price)"></span>
-              <div class="flex items-center gap-gutter-sm">
-                <button type="button" @click="decreaseStd(item)" class="w-6 h-6 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
-                  <span class="material-symbols-outlined text-[16px]">remove</span>
-                </button>
-                <span class="font-label text-label-md text-light-on-surface tabular-nums" x-text="item.qty"></span>
-                <button type="button" @click="increaseStd(item)" class="w-6 h-6 rounded-full flex items-center justify-center text-light-primary hover:bg-light-surface-container-low">
-                  <span class="material-symbols-outlined text-[16px]">add</span>
-                </button>
+          <div class="rounded-md bg-light-surface border border-light-outline-variant overflow-hidden flex flex-col">
+            <img :src="item.image" :alt="item.name" class="w-full h-[180px] object-cover" />
+            <div class="p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-light-on-surface" x-text="item.name"></span>
+                <span class="font-body text-body-sm text-light-on-surface-variant line-clamp-2" x-text="item.desc"></span>
+                <span class="font-title text-title-md text-light-primary tabular-nums" x-text="formatMoney(item.price)"></span>
+              </div>
+              <div class="flex w-full min-h-[44px] rounded-md overflow-hidden border border-light-outline-variant" style="touch-action: manipulation;">
+                <template x-if="item.qty === 0">
+                  <button type="button" @click="increaseStd(item)" class="w-full min-h-[44px] flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary font-label text-label-md transition-colors hover:bg-light-secondary">
+                    <span class="material-symbols-outlined text-[18px]">add</span>
+                    <span>Add</span>
+                  </button>
+                </template>
+                <template x-if="item.qty > 0">
+                  <div class="flex w-full">
+                    <button type="button" @click="decreaseStd(item)" class="flex-1 min-h-[44px] flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors">
+                      <span class="material-symbols-outlined text-[20px]">remove</span>
+                    </button>
+                    <span class="flex items-center justify-center font-label text-label-md text-light-on-surface tabular-nums min-w-[40px]" x-text="item.qty"></span>
+                    <button type="button" @click="increaseStd(item)" class="flex-1 min-h-[44px] flex items-center justify-center text-light-primary hover:bg-light-surface-container-low transition-colors">
+                      <span class="material-symbols-outlined text-[20px]">add</span>
+                    </button>
+                  </div>
+                </template>
               </div>
             </div>
           </div>
@@ -445,32 +339,40 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Customize Order Panel -->
-      <div x-show="orderMode === 'custom'" class="flex flex-col gap-gutter-sm">
+      <div x-show="orderMode === 'custom'" class="grid grid-cols-2 gap-gutter-md">
         <template x-for="item in customItems" :key="item.id">
-          <div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
-            <div class="flex items-center gap-gutter-md">
-              <span :class="item.icon" class="material-symbols-outlined text-[24px] text-light-primary"></span>
-              <div class="flex flex-col">
-                <span class="font-title text-title-sm text-light-on-surface" x-text="item.name"></span>
-                <span class="font-body text-body-sm text-light-on-surface-variant" x-text="item.desc"></span>
+          <div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm min-w-0">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span :class="item.icon" class="material-symbols-outlined text-[20px] text-light-primary shrink-0"></span>
+                <span class="font-title text-title-sm text-light-on-surface truncate" x-text="item.name"></span>
               </div>
-            </div>
-            <div class="flex flex-col items-end gap-gutter-xs">
+              <span class="font-body text-body-sm text-light-on-surface-variant line-clamp-1" x-text="item.desc"></span>
               <span class="font-title text-title-sm text-light-on-surface tabular-nums" x-text="formatMoney(item.price)"></span>
-              <div class="flex items-center gap-gutter-sm">
-                <button type="button" @click="decreaseCust(item)" class="w-6 h-6 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
-                  <span class="material-symbols-outlined text-[16px]">remove</span>
+            </div>
+            <div class="flex w-full min-h-[44px] rounded-md overflow-hidden border border-light-outline-variant" style="touch-action: manipulation;">
+              <template x-if="item.qty === 0">
+                <button type="button" @click="increaseCust(item)" class="w-full min-h-[44px] flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary font-label text-label-md transition-colors hover:bg-light-secondary">
+                  <span class="material-symbols-outlined text-[18px]">add</span>
+                  <span>Add</span>
                 </button>
-                <span class="font-label text-label-md text-light-on-surface tabular-nums" x-text="item.qty"></span>
-                <button type="button" @click="increaseCust(item)" class="w-6 h-6 rounded-full flex items-center justify-center text-light-primary hover:bg-light-surface-container-low">
-                  <span class="material-symbols-outlined text-[16px]">add</span>
-                </button>
-              </div>
+              </template>
+              <template x-if="item.qty > 0">
+                <div class="flex w-full">
+                  <button type="button" @click="decreaseCust(item)" class="flex-1 min-h-[44px] flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">remove</span>
+                  </button>
+                  <span class="flex items-center justify-center font-label text-label-md text-light-on-surface tabular-nums min-w-[40px]" x-text="item.qty"></span>
+                  <button type="button" @click="increaseCust(item)" class="flex-1 min-h-[44px] flex items-center justify-center text-light-primary hover:bg-light-surface-container-low transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">add</span>
+                  </button>
+                </div>
+              </template>
             </div>
           </div>
         </template>
 
-        <div class="grid grid-cols-3 gap-gutter-sm">
+        <div class="col-span-2 grid grid-cols-3 gap-gutter-sm">
           <template x-for="addon in addons" :key="addon.name">
             <button type="button" @click="toggleAddon(addon)" :class="addon.active ? 'bg-light-primary text-light-on-primary' : 'rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center gap-gutter-xs hover:bg-light-surface-container-low'" class="transition-colors">
               <span class="material-symbols-outlined text-[18px]" :class="addon.active ? 'text-light-on-primary' : 'text-light-primary'" aria-hidden="true">add_box</span>
@@ -573,7 +475,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div x-show="paymentMethod === 'card'" class="mt-gutter-md flex flex-col gap-gutter-sm">
             <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-md text-light-on-surface">Card Number</span>
-              <input type="text" x-model="cardNumber" placeholder="•••• •••• •••• ••••" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <input type="text" x-model="cardNumber" placeholder="â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
             </label>
             <div class="grid grid-cols-2 gap-gutter-sm">
               <label class="flex flex-col gap-gutter-xs">
@@ -582,7 +484,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </label>
               <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-md text-light-on-surface">CVC</span>
-                <input type="text" x-model="cardCvc" placeholder="•••" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <input type="text" x-model="cardCvc" placeholder="â€¢â€¢â€¢" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
               </label>
             </div>
           </div>
@@ -603,7 +505,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <img src="https://placehold.co/320x240/11371E/ffffff?text=Placeholder" class="w-24 h-24 object-contain rounded-full bg-success bg-opacity-10">
       <div class="inline-flex items-center gap-gutter-xs rounded-full bg-light-secondary-container border border-light-outline-variant px-gutter-md py-gutter-xs">
         <span class="font-mono text-mono-sm text-light-primary" x-text="orderCode"></span>
-        <span class="font-label text-label-sm text-success">· Pending</span>
+        <span class="font-label text-label-sm text-success">Â· Pending</span>
       </div>
       <p class="font-body text-body-md text-light-on-surface-variant">Total <span class="font-mono text-mono-sm text-light-primary tabular-nums" x-text="formatMoney(orders[0]?.total || 0)"></span></p>
     </div>
@@ -729,8 +631,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex items-center gap-gutter-md">
         <img src="https://placehold.co/64x64/11371E/ffffff?text=M" alt="Profile" class="w-16 h-16 rounded-full object-cover border border-light-outline-variant">
         <div class="flex flex-col">
-          <h2 class="font-headline text-headline-md text-light-on-surface" x-text="user?.name || '—'"></h2>
-          <p class="font-body text-body-sm text-light-on-surface-variant" x-text="user?.email || '—'"></p>
+          <h2 class="font-headline text-headline-md text-light-on-surface" x-text="user?.name || 'â€”'"></h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" x-text="user?.email || 'â€”'"></p>
         </div>
       </div>
 
@@ -831,7 +733,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-sm text-light-on-surface-variant line-clamp-1 mt-gutter-xs" x-text="item.desc"></p>
             </div>
             <div class="flex items-center gap-gutter-xs">
-              <button @click="item.available = !item.available" :class="item.available ? 'bg-success text-light-on-error' : 'bg-light-surface-variant text-light-on-surface-variant'" class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold transition-colors" x-text="item.available ? '✓' : '○'"></button>
+              <button @click="item.available = !item.available" :class="item.available ? 'bg-success text-light-on-error' : 'bg-light-surface-variant text-light-on-surface-variant'" class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold transition-colors" x-text="item.available ? 'âœ“' : 'â—‹'"></button>
               <button @click="alert('Edit dish coming in Phase 2')" class="text-light-on-surface-variant hover:text-light-on-surface"><span class="material-symbols-outlined text-[20px]">edit</span></button>
             </div>
           </div>
@@ -872,7 +774,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="mt-gutter-sm border-t border-light-outline-variant pt-gutter-xs">
               <div class="flex justify-between items-center mb-gutter-xs">
                 <template x-for="it in o.items" :key="it.name">
-                  <span class="font-body text-body-sm text-light-on-surface" x-text="`${it.qty} × ${it.name}`"></span>
+                  <span class="font-body text-body-sm text-light-on-surface" x-text="`${it.qty} Ã— ${it.name}`"></span>
                 </template>
                 <span class="font-title text-title-md text-light-primary tabular-nums" x-text="formatMoney(o.total)"></span>
               </div>
@@ -959,307 +861,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <p class="mt-gutter-md font-body text-body-md text-light-on-surface">Processing...</p>
   </div>
 
-  <script>
-    document.addEventListener('alpine:init', () => {
-      Alpine.data('dcApp', () => ({
-        // --- View / routing state ---
-        view: 'splash',
-        dark: false,
-        loading: false,
+  <script src="js/app.js" defer></script>
 
-        // --- Auth state ---
-        user: null,
-        token: null,
-        signupError: '',
-        loginError: '',
-        signupRole: 'customer',
-        signupFirstName: '',
-        signupLastName: '',
-        signupEmail: '',
-        signupPhone: '',
-        signupPassword: '',
-        loginEmail: '',
-        loginPassword: '',
-
-        // --- Cart state ---
-        cart: { items: [], vendorId: null, vendorName: '' },
-        deliveryLocation: '',
-        paymentMethod: 'momo',
-        momoPhone: '',
-        cardNumber: '',
-        cardExpiry: '',
-        cardCvc: '',
-
-        // --- Order state ---
-        orderCode: 'ORD-84920',
-
-        // --- Order tracker computed ---
-        get orderStatus() {
-          const latest = this.orders[0];
-          return latest ? latest.status : 'pending';
-        },
-        get orderProgressText() {
-          const order = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered'];
-          const s = this.orderStatus;
-          const i = order.indexOf(s);
-          if (i < 0) return 'Order Placed';
-          return 'Step ' + (i + 1) + ' of 5 · ' + (s.charAt(0).toUpperCase() + s.slice(1).replace('_', ' '));
-        },
-        get orderPaymentText() {
-          const latest = this.orders[0];
-          return latest && latest.payment === 'successful' ? 'Paid via Mobile Money' : 'Payment Pending';
-        },
-
-        // --- Vendor queue state ---
-        queueTab: 'New / Pending',
-
-        // --- Profile state ---
-        profileName: 'Michael Owusu',
-        profileEmail: 'michaelowusu@gmail.com',
-        profilePhone: '+233 24 555 0192',
-        vendorOpen: true,
-
-        // --- Order mode (standard/custom) ---
-        orderMode: 'custom',
-
-        // --- Mock data ---
-        vendors: [
-          { id: 1, name: 'Iklina Kitchen', location: 'Central University Cafeteria', phone: '+233 24 555 0101', active: true, rating: 4.8 },
-          { id: 2, name: 'Check Check City', location: 'Central University Cafeteria', phone: '+233 24 555 0102', active: true, rating: 4.6 },
-          { id: 3, name: 'Joesam Kitchen', location: 'Central University Cafeteria', phone: '+233 24 555 0103', active: false, rating: 4.4 },
-          { id: 4, name: 'Perfect Kitchen', location: 'Blue Hostel Junction', phone: '+233 24 555 0104', active: true, rating: 4.9 },
-        ],
-        menuItems: [
-          { id: 101, vendorId: 1, name: 'Fried Rice Plate', price: 40.00, desc: 'Rice, Fried Chicken, Boiled Egg, Salad & Shito', available: true },
-          { id: 102, vendorId: 1, name: 'Jollof with Chicken', price: 35.00, desc: 'Smoky party jollof with grilled chicken', available: true },
-          { id: 103, vendorId: 1, name: 'Waakye & Stew', price: 25.00, desc: 'Rice and beans with stew, egg, and spaghetti', available: false },
-          { id: 201, vendorId: 2, name: 'Wok-Fried Rice', price: 30.00, desc: 'Freshly wok-fried rice with vegetables', available: true },
-          { id: 202, vendorId: 2, name: 'Spicy Wings', price: 28.00, desc: 'Crispy spicy chicken wings with dip', available: true },
-        ],
-        orders: [
-          { code: 'ORD-84920', vendor: 'Iklina Kitchen', date: 'Today 12:45 PM', total: 40.00, status: 'delivered', payment: 'successful' },
-          { code: 'ORD-84918', vendor: 'Check Check City', date: 'Yesterday 6:20 PM', total: 30.00, status: 'preparing', payment: 'successful' },
-          { code: 'ORD-84915', vendor: 'Perfect Kitchen', date: 'Mon 1:10 PM', total: 55.00, status: 'cancelled', payment: 'failed' },
-        ],
-        vendorOrders: [
-          { code: 'ORD-84920', customer: 'Michael Owusu', phone: '+233 24 555 0192', location: 'Male Hostel Block C', items: [{ name: 'Fried Rice Plate', qty: 1, price: 40.00 }], total: 40.00, status: 'pending', payment: 'successful', time: '12:45 PM' },
-          { code: 'ORD-84918', customer: 'Ama Serwaa', phone: '+233 24 555 0193', location: 'Female Hostel Annex', items: [{ name: 'Wok-Fried Rice', qty: 2, price: 30.00 }], total: 60.00, status: 'confirmed', payment: 'successful', time: '12:10 PM' },
-          { code: 'ORD-84915', customer: 'Kwame Nkrumah', phone: '+233 24 555 0194', location: 'North Gate', items: [{ name: 'Jollof with Chicken', qty: 1, price: 35.00 }], total: 35.00, status: 'preparing', payment: 'successful', time: '11:55 AM' },
-        ],
-        adminUsers: [
-          { name: 'Michael Owusu', role: 'customer', active: true },
-          { name: 'Iklina Kitchen', role: 'vendor', active: true },
-          { name: 'Ama Serwaa', role: 'customer', active: true },
-          { name: 'Perfect Kitchen', role: 'vendor', active: false },
-        ],
-        adminOrders: [
-          { code: 'ORD-84920', vendor: 'Iklina Kitchen', customer: 'Michael Owusu', total: 40.00, status: 'delivered', payment: 'successful', ref: 'PAY_99281' },
-          { code: 'ORD-84918', vendor: 'Check Check City', customer: 'Ama Serwaa', total: 60.00, status: 'preparing', payment: 'successful', ref: 'PAY_99280' },
-          { code: 'ORD-84915', vendor: 'Perfect Kitchen', customer: 'Kwame Nkrumah', total: 35.00, status: 'cancelled', payment: 'failed', ref: 'PAY_99279' },
-        ],
-
-        selectedVendor: null,
-
-        // --- Computed / derived ---
-        get standardItems() {
-          return [
-            { id: 1, name: 'Standard Fried Rice Plate', price: 40.00, desc: 'Rice, Fried Chicken, Boiled Egg, Salad & Shito', qty: 1 },
-          ];
-        },
-        get customItems() {
-          return [
-            { id: 10, name: 'Cup of Rice', price: 5.00, desc: 'A small bowl of rice', qty: 1, icon: 'rice_bowl' },
-            { id: 11, name: 'Chicken', price: 15.00, desc: 'Fried chicken', qty: 1, icon: 'kebab_dining' },
-            { id: 12, name: 'Eggs', price: 4.00, desc: 'Boiled eggs', qty: 1, icon: 'egg' },
-            { id: 13, name: 'Salad', price: 5.00, desc: 'With ketchup and mayonnaise', qty: 1, icon: 'eco' },
-          ];
-        },
-        get addons() {
-          return [
-            { name: 'Shito', active: false },
-            { name: 'Green sauce', active: false },
-            { name: 'Stew', active: false },
-          ];
-        },
-        get vendorMenuItems() {
-          return this.selectedVendor ? this.menuItems.filter(m => m.vendorId === this.selectedVendor.id) : [];
-        },
-
-        // --- Lifecycle ---
-        init() {
-          this.dark = localStorage.getItem('dc_dark') === 'true';
-          if (this.dark) document.documentElement.classList.add('dark');
-          const saved = localStorage.getItem('dc_user');
-          if (saved) this.user = JSON.parse(saved);
-          const savedToken = localStorage.getItem('dc_token');
-          if (savedToken) this.token = savedToken;
-          const savedProfile = localStorage.getItem('dc_profile');
-          if (savedProfile) {
-            const p = JSON.parse(savedProfile);
-            this.profileName = p.name || this.profileName;
-            this.profileEmail = p.email || this.profileEmail;
-            this.profilePhone = p.phone || this.profilePhone;
-          }
-          if (this.token && !this.user) {
-            this.user = { name: 'Michael Owusu', email: 'michaelowusu@gmail.com', role: 'customer', phone: '+233 24 555 0192', isActive: true, emailVerified: true };
-            localStorage.setItem('dc_user', JSON.stringify(this.user));
-          }
-        },
-
-        // --- Navigation ---
-        setView(v) { this.view = v; },
-        openStore(id) {
-          this.selectedVendor = this.vendors.find(v => v.id === id);
-          this.setView('storefront');
-        },
-
-        // --- Auth ---
-        doLogin() {
-          if (!this.loginEmail || !this.loginPassword) {
-            this.loginError = 'Please enter email and password';
-            return;
-          }
-          this.loading = true;
-          this.loginError = '';
-          setTimeout(() => {
-            this.loading = false;
-            this.token = 'dc_token_' + Math.random().toString(36).slice(2);
-            this.user = { name: 'Michael Owusu', email: this.loginEmail, role: 'customer', phone: '+233 24 555 0192', isActive: true, emailVerified: true };
-            localStorage.setItem('dc_token', this.token);
-            localStorage.setItem('dc_user', JSON.stringify(this.user));
-            this.setView('customer-home');
-          }, 800);
-        },
-        handleSignup() {
-          if (!this.signupEmail || !this.signupPassword) {
-            this.signupError = 'Please enter email and password';
-            return;
-          }
-          this.loading = true;
-          this.signupError = '';
-          setTimeout(() => {
-            this.loading = false;
-            this.user = { name: this.signupFirstName + ' ' + this.signupLastName, email: this.signupEmail, role: this.signupRole, phone: this.signupPhone || '+233 24 555 0192', isActive: true, emailVerified: false };
-            localStorage.setItem('dc_user', JSON.stringify(this.user));
-            this.setView(this.signupRole === 'vendor' ? 'vendor-profile' : 'customer-home');
-          }, 800);
-        },
-        saveProfile() {
-          localStorage.setItem('dc_profile', JSON.stringify({
-            name: this.profileName,
-            email: this.profileEmail,
-            phone: this.profilePhone,
-          }));
-        },
-        logout() {
-          this.token = null; this.user = null;
-          localStorage.removeItem('dc_token'); localStorage.removeItem('dc_user');
-          this.setView('splash');
-        },
-        toggleDark() {
-          this.dark = !this.dark;
-          localStorage.setItem('dc_dark', this.dark);
-          if (this.dark) document.documentElement.classList.add('dark');
-          else document.documentElement.classList.remove('dark');
-        },
-
-        // --- Cart ---
-        addToCart(item) {
-          if (this.cart.vendorId && this.cart.vendorId !== item.vendorId) {
-            if (!confirm('Start a new basket? Adding items from "' + this.vendors.find(v => v.id === item.vendorId).name + '" will replace your current items from "' + this.vendors.find(v => v.id === this.cart.vendorId).name + '".')) return;
-          }
-          this.cart.vendorId = item.vendorId;
-          this.cart.vendorName = this.vendors.find(v => v.id === item.vendorId).name;
-          const existing = this.cart.items.find(i => i.id === item.id);
-          if (existing) existing.qty++;
-          else this.cart.items.push(Object.assign({}, item, { qty: 1 }));
-          this.setView('cart');
-        },
-        cartTotal() { return this.cart.items.reduce((s, i) => s + i.price * i.qty, 0); },
-        formatMoney(n) { return 'GHS ' + n.toFixed(2); },
-        removeFromCart(index) {
-          this.cart.items.splice(index, 1);
-        },
-        clearCart() {
-          this.cart = { items: [], vendorId: null, vendorName: '' };
-          this.setView('customer-home');
-        },
-
-        // --- Order flow ---
-        goCheckout() {
-          // Merge standard/custom selections into cart
-          this.standardItems.forEach(i => {
-            if (i.qty > 0) this.addToCartFromSpec(i);
-          });
-          this.customItems.forEach(i => {
-            if (i.qty > 0) this.addToCartFromSpec(i);
-          });
-          this.addons.forEach(a => {
-            if (a.active) {
-              this.cart.items.push({ id: 'addon-' + a.name, name: a.name, price: 3.00, vendorId: this.selectedVendor.id, qty: 1 });
-            }
-          });
-          this.setView('cart');
-        },
-        addToCartFromSpec(spec) {
-          const existing = this.cart.items.find(i => i.id === spec.id);
-          if (existing) existing.qty += spec.qty;
-          else this.cart.items.push(Object.assign({}, spec, { vendorId: this.selectedVendor.id }));
-        },
-        placeOrder() {
-          if (this.cart.items.length === 0) {
-            alert('Your basket is empty. Add some items before placing an order.');
-            return;
-          }
-          this.orderCode = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-          this.orders.unshift({
-            code: this.orderCode,
-            vendor: this.cart.vendorName,
-            date: 'Just now',
-            total: this.cartTotal(),
-            status: 'pending',
-            payment: 'successful',
-          });
-          this.cart = { items: [], vendorId: null, vendorName: '' };
-          this.setView('order-tracker');
-        },
-        copyOrderCode() {
-          navigator.clipboard.writeText(this.orderCode).then(() => alert('Copied: ' + this.orderCode));
-        },
-
-        // --- Status helpers ---
-        statusColor(s) {
-          const m = {
-            pending: 'bg-light-secondary-container text-light-on-secondary-container',
-            confirmed: 'bg-light-primary-container text-light-on-primary-container',
-            preparing: 'bg-light-primary-container text-light-on-primary-container',
-            out_for_delivery: 'bg-light-secondary-container text-light-on-secondary-container',
-            delivered: 'bg-success bg-opacity-10 text-success',
-            cancelled: 'bg-light-error-container text-light-on-error-container',
-          };
-          return m[s] || '';
-        },
-        nextStatus(s) {
-          const order = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered'];
-          const i = order.indexOf(s);
-          if (i < 0) return 'Pending';
-          return order[i + 1] ? order[i + 1].charAt(0).toUpperCase() + order[i + 1].slice(1).replace('_', ' ') : 'Delivered';
-        },
-        advanceStatus(o) {
-          const order = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered'];
-          const i = order.indexOf(o.status);
-          if (i < order.length - 1) o.status = order[i + 1];
-        },
-
-        // --- Standard/custom steppers ---
-        increaseStd(i) { i.qty++; },
-        decreaseStd(i) { if (i.qty > 1) i.qty--; },
-        increaseCust(i) { i.qty++; },
-        decreaseCust(i) { if (i.qty > 1) i.qty--; },
-        toggleAddon(a) { a.active = !a.active; },
-      }));
-    });
-  </script>
 </body>
 </html>
 
