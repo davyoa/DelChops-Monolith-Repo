@@ -3,30 +3,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Delta Chops â€” Skip the Queue</title>
+  <title>Delta Chops — Skip the Queue</title>
 
-  <!-- Tailwind CSS CDN with wireframe design tokens -->
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="js/tailwind-config.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; } img { max-width: 100%; height: auto; display: block; }</style>
+  <link href="/vendor/fonts/400.css" rel="stylesheet">
+  <link href="/vendor/fonts/500.css" rel="stylesheet">
+  <link href="/vendor/fonts/600.css" rel="stylesheet">
+  <link href="/vendor/fonts/700.css" rel="stylesheet">
+  <link href="/vendor/fonts/800.css" rel="stylesheet">
+  <link href="/css/app.css" rel="stylesheet">
+  <script defer src="/vendor/lucide/lucide.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    [hidden] { display: none !important; }
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar { display: none; }
+    body { background: #edf3ee; }
+    .scroll-fade {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .scroll-fade::-webkit-scrollbar { display: none; }
+    .scroll-fade.has-scroll-left.has-scroll-right {
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+    }
+    .scroll-fade.has-scroll-left:not(.has-scroll-right) {
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 16px);
+      mask-image: linear-gradient(to right, transparent, #000 16px);
+    }
+    .scroll-fade:not(.has-scroll-left).has-scroll-right {
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+    }
+    body > div[x-show^="view"] {
+      width: 100%;
+      max-width: 480px;
+      margin-inline: auto;
+      box-shadow: 0 0 32px rgba(17, 55, 30, 0.06);
+    }
+    button, a, input, label { -webkit-tap-highlight-color: transparent; }
+    button, a { touch-action: manipulation; }
+    button:active, a:active { transform: scale(0.985); }
+    button, a {
+      transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+      transition-duration: 160ms;
+      transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    }
+    input { transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
+    [data-lucide] {
+      width: 1em;
+      height: 1em;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .favorite-active svg { fill: currentColor; }
+    img { max-width: 100%; height: auto; display: block; }
+    @media (min-width: 768px) {
+      body { padding-block: 24px; }
+      body > div[x-show^="view"] { min-height: calc(100dvh - 48px); border-radius: 24px; overflow: hidden; }
+      body > div[x-show^="view"].min-h-\[100dvh\] { min-height: calc(100dvh - 48px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+    .dark body { background: #0c0f0c; }
+    .dark .bg-light-surface { background-color: #121412 !important; }
+    .dark .bg-light-surface-container-low { background-color: #1a1c1a !important; }
+    .dark .bg-light-surface-container { background-color: #1e201e !important; }
+    .dark .bg-light-surface-container-high { background-color: #282b28 !important; }
+    .dark .bg-light-surface-variant { background-color: #424942 !important; }
+    .dark .text-light-on-surface { color: #e2e3de !important; }
+    .dark .text-light-on-surface-variant { color: #c1c8bf !important; }
+    .dark .border-light-outline-variant { border-color: #424942 !important; }
+  </style>
 
-  <!-- Alpine.js -->
-  <script defer src="js/store.js"></script>
-  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-  <!-- htmx (placeholder endpoints for future backend swaps) -->
-  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <script defer src="/js/store.js"></script>
+  <script defer src="/vendor/alpinejs/cdn.min.js"></script>
 </head>
 
 <body x-data="dcApp" x-init="init" class="bg-light-surface text-light-on-surface font-body antialiased min-h-[100dvh] overflow-x-hidden">
 
   <!-- ===== SPLASH / GET STARTED (from getStarted.html) ===== -->
-  <div x-show="view === 'splash'" class="min-h-[100dvh] w-full px-page-margin flex flex-col justify-between gap-section">
-    <div class="flex-1 flex flex-col items-center justify-center gap-gutter-lg pt-section">
+  <div x-cloak x-show="view === 'splash'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full px-page-margin py-gutter-xl flex flex-col justify-between gap-gutter-lg">
+    <div class="flex-1 flex flex-col items-center justify-center gap-gutter-lg">
       <div class="w-full rounded-xl overflow-hidden bg-light-surface flex items-center justify-center">
         <img src="https://placehold.co/320x240/11371E/ffffff?text=Placeholder" class="w-full h-auto object-contain">
       </div>
@@ -37,7 +103,7 @@
       </div>
     </div>
 
-    <div class="flex flex-col gap-gutter-md pb-gutter-lg">
+    <div class="flex flex-col gap-gutter-sm">
       <button @click="setView('signup')" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
         <span>GET STARTED</span>
       </button>
@@ -49,31 +115,20 @@
   </div>
 
   <!-- ===== SIGN UP (from logIn.html) ===== -->
-  <div x-show="view === 'signup'" class="min-h-[100dvh] w-full px-page-margin flex flex-col justify-between gap-section">
-    <div class="flex flex-col gap-gutter-xl">
-      <div class="flex justify-center pt-gutter-sm">
-        <div class="inline-flex items-center rounded-full bg-light-surface-container border border-light-outline-variant p-gutter-xs" role="tablist" aria-label="Account role">
-          <button type="button" role="tab" :class="signupRole === 'customer' ? 'rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-xs font-label text-label-md' : 'rounded-full px-gutter-lg py-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface'" @click="signupRole = 'customer'">
-            <span>Customer</span>
-          </button>
-          <button type="button" role="tab" :class="signupRole === 'vendor' ? 'rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-xs font-label text-label-md' : 'rounded-full px-gutter-lg py-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface'" @click="signupRole = 'vendor'">
-            <span>Vendor</span>
-          </button>
-        </div>
-      </div>
-
+  <div x-cloak x-show="view === 'signup'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full px-page-margin py-gutter-xl flex flex-col justify-between gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-lg">
       <div class="grid grid-cols-12 items-center gap-gutter-md">
         <div class="col-span-5 flex justify-center">
           <img src="https://placehold.co/320x240/11371E/ffffff?text=Placeholder" class="w-full h-auto object-contain">
         </div>
         <div class="col-span-7 flex flex-col gap-gutter-xs">
-          <h1 x-text="signupRole === 'customer' ? 'Welcome as a Customer' : 'Welcome as a Vendor'" class="font-headline text-headline-lg-mobile text-light-primary text-balance"></h1>
-          <p x-text="signupRole === 'customer' ? 'Browse open spots, pay ahead with Mobile Money, track your meal live, and pick up fast with your Order Code.' : 'Set up your store, publish your menu, and manage incoming orders live.'" class="font-body text-body-sm text-light-on-surface-variant text-pretty"></p>
+          <h1 class="font-headline text-headline-lg-mobile text-light-primary text-balance">Welcome to Delta Chops</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Create your account to order from campus spots. You can switch to vendor mode anytime from your profile.</p>
         </div>
       </div>
 
-      <form @submit.prevent="handleSignup" class="flex flex-col gap-gutter-lg">
-        <div class="grid grid-cols-2 gap-gutter-md">
+      <form @submit.prevent="handleSignup" class="flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-2 gap-gutter-sm">
           <label class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-md text-light-on-surface">First Name</span>
             <input type="text" x-model="signupFirstName" placeholder="Michael" class="w-full rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
@@ -102,11 +157,11 @@
           <span class="font-label text-label-md text-light-on-surface">Password</span>
           <div class="flex items-center rounded-md bg-light-surface-container border border-light-outline-variant overflow-hidden focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
             <input type="password" x-model="signupPassword" placeholder="Create a password" required class="w-full bg-transparent border-0 px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
-            <span class="px-gutter-md text-light-on-surface-variant"><span class="material-symbols-outlined text-[18px]">visibility</span></span>
+            <span class="px-gutter-md text-light-on-surface-variant"><i data-lucide="eye" class="text-[18px]" aria-hidden="true"></i></span>
           </div>
         </label>
 
-        <div class="pt-gutter-sm flex flex-col gap-gutter-md">
+        <div class="pt-gutter-xs flex flex-col gap-gutter-sm">
           <div x-show="signupError" class="mb-gutter-sm p-gutter-sm rounded-md bg-light-error-container text-light-error text-sm text-center">
             <span x-text="signupError"></span>
           </div>
@@ -124,22 +179,22 @@
   </div>
 
   <!-- ===== LOG IN (from CustomerHome.html) ===== -->
-  <div x-show="view === 'login'" class="min-h-[100dvh] w-full px-page-margin py-section flex flex-col justify-center gap-section">
+  <div x-cloak x-show="view === 'login'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full px-page-margin py-gutter-xl flex flex-col justify-center gap-gutter-lg">
     <header class="text-center">
       <h1 class="font-headline text-display-lg-mobile text-light-primary">Delta Chops</h1>
     </header>
 
     <section class="grid grid-cols-12 items-center gap-gutter-md">
       <div class="col-span-5 flex justify-center">
-        <img src="https://placehold.co/320x240/11371E/ffffff?text=Delta+Chops" alt="Delta Chops" class="w-full h-36 object-contain rounded-lg">
+        <img src="https://placehold.co/320x240/11371E/ffffff?text=Delta+Chops" alt="Delta Chops" class="w-full h-28 object-contain rounded-lg">
       </div>
       <div class="col-span-7 flex flex-col gap-gutter-xs">
         <h2 class="font-headline text-headline-md text-light-on-surface">Welcome back</h2>
-        <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Log in to your account and let&#39;s make an order</p>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Log in to order food or manage your campus shop.</p>
       </div>
     </section>
 
-    <form @submit.prevent="doLogin" class="flex flex-col gap-gutter-lg">
+    <form @submit.prevent="doLogin" class="flex flex-col gap-gutter-md">
       <div x-show="loginError" class="mb-gutter-md p-gutter-sm rounded-md bg-light-error-container text-light-error text-sm text-center">
         <span x-text="loginError"></span>
       </div>
@@ -154,7 +209,7 @@
           <div class="flex items-center rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
             <input type="password" x-model="loginPassword" value="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required class="w-full bg-transparent border-0 px-0 py-gutter-sm font-body text-body-md text-light-on-surface focus:ring-0">
             <button type="button" aria-label="Toggle password visibility" class="text-light-on-surface-variant hover:text-light-on-surface">
-              <span class="material-symbols-outlined text-[20px]">visibility</span>
+              <i data-lucide="eye" class="text-[20px]" aria-hidden="true"></i>
             </button>
           </div>
         </label>
@@ -163,7 +218,7 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-gutter-md pt-gutter-sm">
+      <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
         <button type="submit" :disabled="loading" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
           <span>LOG IN</span>
         </button>
@@ -176,223 +231,526 @@
     </form>
   </div>
 
-  <!-- ===== CUSTOMER HOME / STORES DIRECTORY (from IklinaMenu.html) ===== -->
-  <div x-show="view === 'customer-home'" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
-    <!-- App Shell Header -->
+  <!-- ===== CUSTOMER HOME DASHBOARD ===== -->
+  <div x-cloak x-show="view === 'customer-home'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
     <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Home</h1>
+      <div>
+        <p class="font-body text-body-sm text-light-on-surface-variant">Welcome back</p>
+        <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" x-text="(user?.name || profileName).trim().split(' ')[0] || 'there'"></h1>
+      </div>
       <div class="flex items-center gap-gutter-sm">
-        <div class="inline-flex items-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary pl-gutter-md pr-gutter-xs py-gutter-xs">
-          <span class="font-label text-label-sm">Customer</span>
-          <img src="https://placehold.co/24x24/11371E/ffffff?text=M" alt="Customer avatar" class="w-6 h-6 rounded-full object-cover bg-light-surface">
-        </div>
-        <a @click="setView('profile')" aria-label="Profile" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
-          <span class="material-symbols-outlined text-[22px]">person</span>
+        <button @click="setView('notifications')" :aria-label="unreadNotificationCount ? `Notifications, ${unreadNotificationCount} unread` : 'Notifications'" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high">
+          <i data-lucide="bell" class="text-[21px]" aria-hidden="true"></i>
+          <span x-show="unreadNotificationCount" x-text="unreadNotificationCount > 9 ? '9+' : unreadNotificationCount" class="absolute -right-1 -top-1 min-w-4 h-4 px-1 rounded-full bg-light-error text-light-on-error text-[10px] font-label leading-4"></span>
+        </button>
+        <a @click="setView('profile')" aria-label="Profile" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high">
+          <i data-lucide="user" class="text-[22px]" aria-hidden="true"></i>
         </a>
       </div>
     </header>
 
-    <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
-      <!-- Search Bar -->
-      <label class="flex items-center gap-gutter-sm w-full rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-lg py-gutter-sm">
-        <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">search</span>
-        <input type="search" placeholder="Search for spots..." class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
-      </label>
-
-      <!-- Categories -->
-      <section class="flex flex-col gap-gutter-md">
-        <h2 class="font-headline text-headline-sm text-light-on-surface">Categories</h2>
-        <div class="grid grid-cols-3 gap-gutter-sm">
-          <button type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">All Spots</button>
-          <button type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">Dishes</button>
-          <button type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">Snacks</button>
-          <button type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">Drinks</button>
-          <button type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">Fruits</button>
-          <button type="button" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">Offers</button>
-        </div>
-      </section>
-
-      <!-- Popular Spot near you -->
+    <main class="flex-1 px-page-margin pb-[88px] flex flex-col gap-section">
       <section class="flex flex-col gap-gutter-md">
         <div class="flex items-center justify-between">
-          <h2 class="font-headline text-headline-sm text-light-on-surface">Popular Spot near you</h2>
-          <a href="#" class="text-light-on-surface hover:text-light-primary"><span class="material-symbols-outlined text-[20px]">chevron_right</span></a>
+          <div>
+            <h2 class="font-headline text-headline-sm text-light-on-surface">Favourite shops</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Your go-to campus spots</p>
+          </div>
+          <button @click="shopFilter = 'favorites'; shopCategory = 'all'; shopSearch = ''; setView('shops')" class="font-label text-label-sm text-light-primary hover:underline">See all</button>
         </div>
-
-        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
-          <a @click="openStore(1)" class="h-full rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden flex flex-col transition-colors duration-state-change hover:bg-light-surface-container-low">
-            <img src="https://placehold.co/300x180/11371E/ffffff?text=Iklina+Kitchen" alt="Iklina Kitchen" class="w-full h-32 object-cover">
-            <div class="p-gutter-sm flex flex-col gap-gutter-xs">
-              <h3 class="font-title text-title-sm text-light-on-surface">IKLINA KITCHEN</h3>
-              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Smoky party jollof, fried rice, and grilled chicken.</p>
-            </div>
-          </a>
-
-          <a @click="openStore(2)" class="h-full rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden flex flex-col transition-colors duration-state-change hover:bg-light-surface-container-low">
-            <img src="https://placehold.co/300x180/11371E/ffffff?text=Check+Check+City" alt="Check Check City" class="w-full h-32 object-cover">
-            <div class="p-gutter-sm flex flex-col gap-gutter-xs">
-              <h3 class="font-title text-title-sm text-light-on-surface">Check Check City</h3>
-              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Freshly wok-fried rice, noodles, and spicy wings.</p>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <!-- All spots -->
-      <section class="flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between">
-          <h2 class="font-headline text-headline-sm text-light-on-surface">All spots</h2>
-          <a href="#" class="rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high">View more</a>
-        </div>
-
-        <div class="flex flex-col gap-gutter-sm">
-          <template x-for="v in vendors" :key="v.id">
-            <a @click="openStore(v.id)" class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex items-center gap-gutter-md hover:bg-light-surface-container-low">
-              <img :src="`https://placehold.co/48x48/11371E/ffffff?text=${v.name}`" alt="" class="w-12 h-12 rounded-sm object-cover shrink-0">
-              <div class="flex-1 min-w-0">
-                <h3 class="font-title text-title-md text-light-on-surface" x-text="v.name"></h3>
-                <p class="font-body text-body-sm text-light-on-surface-variant" x-text="v.location"></p>
+        <div x-show="favoriteVendors.length" class="grid grid-cols-2 gap-gutter-sm">
+          <template x-for="v in favoriteVendors.slice(0, 4)" :key="v.id">
+            <article class="min-w-0 overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface">
+              <button @click="openStore(v.id)" class="block w-full text-left">
+                <img :src="`https://placehold.co/300x180/11371E/ffffff?text=${encodeURIComponent(v.name)}`" :alt="v.name" class="h-28 w-full object-cover">
+              </button>
+              <div class="p-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-xs">
+                  <button @click="openStore(v.id)" class="min-w-0 text-left font-title text-title-sm text-light-on-surface truncate" x-text="v.name"></button>
+                  <button @click="toggleFavoriteVendor(v.id)" :aria-label="`Remove ${v.name} from favourite shops`" class="text-light-primary">
+                    <i data-lucide="heart" class="text-[18px] fill-current" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <p class="mt-gutter-xs truncate font-body text-body-xs text-light-on-surface-variant" x-text="v.location"></p>
+                <span :class="v.active ? 'text-success' : 'text-light-on-surface-variant'" class="mt-gutter-xs inline-flex items-center gap-1 font-label text-label-sm">
+                  <span class="h-1.5 w-1.5 rounded-full" :class="v.active ? 'bg-success' : 'bg-light-outline'"></span>
+                  <span x-text="v.active ? 'Open' : 'Closed'"></span>
+                </span>
               </div>
-              <span :class="v.active ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-variant text-light-on-surface-variant'" class="text-xs font-label px-2 py-1 rounded-full" x-text="v.active ? 'Open' : 'Closed'"></span>
-            </a>
+            </article>
           </template>
+        </div>
+        <div x-show="favoriteVendors.length === 0" class="rounded-lg border border-dashed border-light-outline-variant p-gutter-lg text-center">
+          <p class="font-body text-body-sm text-light-on-surface-variant">Save shops you love for quick access.</p>
+          <button @click="shopFilter = 'all'; setView('shops')" class="mt-gutter-sm font-label text-label-sm text-light-primary">Browse shops</button>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-headline text-headline-sm text-light-on-surface">Favourite foods</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Quick picks, ready to order</p>
+          </div>
+          <button @click="shopFilter = 'all'; shopSearch = ''; setView('shops')" class="font-label text-label-sm text-light-primary hover:underline">Browse</button>
+        </div>
+        <div x-show="favoriteFoods.length" @scroll.passive="updateScrollFade($el)" class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scroll-fade">
+          <template x-for="item in favoriteFoods" :key="item.id">
+            <article class="w-60 shrink-0 overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface">
+              <img :src="`https://placehold.co/320x160/294E33/ffffff?text=${encodeURIComponent(item.name)}`" :alt="item.name" class="h-28 w-full object-cover">
+              <div class="p-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-xs">
+                  <div class="min-w-0">
+                    <h3 class="truncate font-title text-title-sm text-light-on-surface" x-text="item.name"></h3>
+                    <p class="truncate font-body text-body-xs text-light-on-surface-variant" x-text="vendors.find(v => v.id === item.vendorId)?.name"></p>
+                  </div>
+                  <button @click="toggleFavoriteFood(item.id)" :aria-label="`Remove ${item.name} from favourite foods`" class="text-light-primary">
+                    <i data-lucide="heart" class="text-[18px] fill-current" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="mt-gutter-sm flex items-center justify-between">
+                  <span class="font-title text-title-sm text-light-primary tabular-nums" x-text="formatMoney(item.price)"></span>
+                  <button @click="addMenuItemToCart(item)" :disabled="!vendors.find(v => v.id === item.vendorId)?.active" class="inline-flex items-center gap-1 rounded-full bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary disabled:cursor-not-allowed disabled:opacity-50">
+                    <i data-lucide="plus" class="text-[14px]" aria-hidden="true"></i>Order
+                  </button>
+                </div>
+              </div>
+            </article>
+          </template>
+        </div>
+        <div x-show="favoriteFoods.length === 0" class="rounded-lg border border-dashed border-light-outline-variant p-gutter-lg text-center">
+          <p class="font-body text-body-sm text-light-on-surface-variant">Save favourite dishes from a shop menu to reorder them here.</p>
+          <button @click="shopFilter = 'all'; setView('shops')" class="mt-gutter-sm font-label text-label-sm text-light-primary">Find a dish</button>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-headline text-headline-sm text-light-on-surface">Recent orders</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Pick up where you left off</p>
+          </div>
+          <button @click="setView('my-orders')" class="font-label text-label-sm text-light-primary hover:underline">View all</button>
+        </div>
+        <div x-show="recentOrders.length" class="flex flex-col gap-gutter-sm">
+          <template x-for="o in recentOrders" :key="o.code">
+            <article class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-sm">
+              <div class="flex justify-between items-start mb-gutter-xs">
+                <div>
+                  <span class="font-mono text-mono-sm text-light-primary tracking-wider" x-text="o.code"></span>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" x-text="o.vendor"></p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" x-text="o.date"></p>
+                </div>
+                <span :class="statusColor(o.status)" class="text-xs font-label px-2 py-1 rounded-full" x-text="o.status.charAt(0).toUpperCase() + o.status.slice(1).replace('_', ' ')"></span>
+              </div>
+              <div class="flex justify-between items-center mt-gutter-sm border-t border-light-outline-variant pt-gutter-xs">
+                <span class="font-title text-title-md text-light-on-surface tabular-nums" x-text="formatMoney(o.total)"></span>
+                <span :class="o.payment === 'successful' ? 'text-success' : 'text-light-error'" class="font-label text-label-sm text-light-on-surface" x-text="o.payment === 'successful' ? (o.paymentConfirmed ? 'Payment confirmed' : 'Paid · awaiting shop') : 'Payment Failed'"></span>
+              </div>
+            </article>
+          </template>
+        </div>
+        <div x-show="recentOrders.length === 0" class="rounded-lg border border-dashed border-light-outline-variant p-gutter-lg text-center">
+          <p class="font-body text-body-sm text-light-on-surface-variant">Your recent orders will show up here.</p>
+          <button @click="shopFilter = 'all'; setView('shops')" class="mt-gutter-sm font-label text-label-sm text-light-primary">Explore shops</button>
         </div>
       </section>
     </main>
+  </div>
 
-    <!-- Anchored Bottom Navigation -->
-    <nav class="fixed bottom-0 left-0 w-full z-40 bg-light-surface border-t border-light-outline-variant px-gutter-md py-gutter-sm grid grid-cols-4 items-center">
-      <a @click="setView('customer-home')" :class="view === 'customer-home' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs transition-colors">
-        <span class="material-symbols-outlined text-[22px]" :style="view === 'customer-home' ? \"font-variation-settings: 'FILL' 1\" : ''">home</span>
-        <span class="font-label text-label-sm">Home</span>
-      </a>
-      <a @click="setView('customer-home')" :class="view === 'customer-home' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs transition-colors">
-        <span class="material-symbols-outlined text-[22px]">storefront</span>
-        <span class="font-label text-label-sm">Shops</span>
-      </a>
-      <a @click="setView('my-orders')" :class="view === 'my-orders' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs transition-colors">
-        <span class="material-symbols-outlined text-[22px]">shopping_cart</span>
-        <span class="font-label text-label-sm">Orders</span>
-      </a>
-      <a @click="setView('profile')" :class="view === 'profile' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs transition-colors">
-        <span class="material-symbols-outlined text-[22px]">person</span>
-        <span class="font-label text-label-sm">Profile</span>
-      </a>
-    </nav>
+  <!-- ===== CUSTOMER NOTIFICATIONS ===== -->
+  <div x-cloak x-show="view === 'notifications'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-3" x-transition:enter-end="opacity-100 translate-x-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <button @click="goBack" aria-label="Go back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="chevron-left" class="text-[20px]" aria-hidden="true"></i>
+      </button>
+      <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Notifications</h1>
+      <button x-show="unreadNotificationCount" @click="markAllNotificationsRead" class="font-label text-label-sm text-light-primary">Mark all read</button>
+    </header>
+
+    <main class="flex-1 px-page-margin pb-[88px] flex flex-col gap-gutter-md">
+      <p class="font-body text-body-sm text-light-on-surface-variant">Order updates from your shops. Notifications are one-way, so replies aren’t available.</p>
+      <div x-show="notifications.length" class="flex flex-col gap-gutter-sm">
+        <template x-for="notification in notifications" :key="notification.id">
+          <button @click="openOrderNotification(notification)" :class="notification.read ? 'bg-light-surface' : 'bg-light-surface-container-low border-light-primary'" class="w-full rounded-lg border border-light-outline-variant p-gutter-md text-left">
+            <div class="flex items-start gap-gutter-sm">
+              <span :class="notification.read ? 'bg-light-outline-variant' : 'bg-light-primary'" class="mt-1.5 h-2 w-2 shrink-0 rounded-full"></span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-start justify-between gap-gutter-sm">
+                  <span class="font-title text-title-sm text-light-on-surface" x-text="notification.title"></span>
+                  <span class="shrink-0 font-body text-body-xs text-light-on-surface-variant" x-text="notification.timestamp"></span>
+                </span>
+                <span class="mt-gutter-xs block font-body text-body-sm text-light-on-surface-variant" x-text="notification.message"></span>
+                <span class="mt-gutter-sm block font-label text-label-sm text-light-primary" x-text="`${notification.vendor} · ${notification.orderCode}`"></span>
+              </span>
+            </div>
+          </button>
+        </template>
+      </div>
+      <div x-show="notifications.length === 0" class="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-light-outline-variant p-gutter-xl text-center">
+        <i data-lucide="bell-ring" class="text-[36px] text-light-on-surface-variant" aria-hidden="true"></i>
+        <h2 class="mt-gutter-md font-headline text-headline-sm text-light-on-surface">You’re all caught up</h2>
+        <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface-variant">Shops will post order updates here.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== SHOP DIRECTORY ===== -->
+  <div x-cloak x-show="view === 'shops'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-init="$nextTick(() => refreshIcons())" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md">
+      <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Shops</h1>
+      <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface-variant">Find your next campus favourite</p>
+    </header>
+    <main class="flex-1 px-page-margin pb-[88px] flex flex-col gap-gutter-lg">
+      <label class="flex items-center gap-gutter-sm w-full rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-lg py-gutter-sm">
+        <i data-lucide="search" class="text-[20px] text-light-on-surface-variant" aria-hidden="true"></i>
+        <input type="search" x-model="shopSearch" @input.debounce.250ms="syncShopRoute" placeholder="Search shops or locations" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+      </label>
+      <section x-show="shopCategory === 'all' && shopFilter === 'all' && !shopSearch" class="flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-sm text-light-on-surface">New around campus</h2>
+        <div @scroll.passive="updateScrollFade($el)" class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scroll-fade">
+          <template x-for="v in vendors.filter(vendor => vendor.isNew)" :key="v.id">
+            <button @click="openStore(v.id)" class="flex min-w-[220px] items-center gap-gutter-sm rounded-lg border border-light-outline-variant bg-light-surface p-gutter-sm text-left">
+              <img :src="`https://placehold.co/72x72/11371E/ffffff?text=${encodeURIComponent(v.name)}`" :alt="v.name" class="h-14 w-14 shrink-0 rounded-md object-cover">
+              <span class="min-w-0 flex-1">
+                <span class="block font-title text-title-sm text-light-on-surface" x-text="v.name"></span>
+                <span class="block truncate font-body text-body-xs text-light-on-surface-variant" x-text="v.location"></span>
+              </span>
+              <span class="rounded-full bg-light-secondary-container px-gutter-sm py-1 font-label text-label-sm text-light-on-secondary-container">New</span>
+            </button>
+          </template>
+        </div>
+      </section>
+      <div @scroll.passive="updateScrollFade($el)" class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scroll-fade" aria-label="Filter shops">
+        <button @click="shopFilter = 'all'; syncShopRoute()" :class="shopFilter === 'all' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm">All shops</button>
+        <button @click="shopFilter = 'open'; syncShopRoute()" :class="shopFilter === 'open' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm">Open now</button>
+        <button @click="shopFilter = 'favorites'; syncShopRoute()" :class="shopFilter === 'favorites' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm">Favourites</button>
+      </div>
+      <div @scroll.passive="updateScrollFade($el)" class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scroll-fade" aria-label="Shop categories">
+        <template x-for="category in shopCategoryOptions" :key="category">
+          <button @click="shopCategory = category; syncShopRoute()" :class="shopCategory === category ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm" x-text="category === 'all' ? 'All categories' : category === 'new' ? 'New shops' : category"></button>
+        </template>
+      </div>
+      <p class="font-body text-body-sm text-light-on-surface-variant" x-text="`${filteredShops.length} ${filteredShops.length === 1 ? 'shop' : 'shops'}`"></p>
+      <div x-show="filteredShops.length" class="grid grid-cols-2 items-stretch gap-gutter-sm">
+        <template x-for="v in filteredShops" :key="v.id">
+          <article class="min-w-0 overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface">
+            <button @click="openStore(v.id)" class="block w-full text-left">
+              <img :src="`https://placehold.co/300x180/11371E/ffffff?text=${encodeURIComponent(v.name)}`" :alt="v.name" class="h-28 w-full object-cover">
+            </button>
+            <div class="p-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-xs">
+                <button @click="openStore(v.id)" class="min-w-0 truncate text-left font-title text-title-sm text-light-on-surface" x-text="v.name"></button>
+                <button @click="toggleFavoriteVendor(v.id)" :aria-label="favoriteVendorIds.includes(v.id) ? `Remove ${v.name} from favourites` : `Add ${v.name} to favourites`" :class="favoriteVendorIds.includes(v.id) ? 'favorite-active text-light-primary' : 'text-light-on-surface-variant'" class="shrink-0">
+                  <i data-lucide="heart" class="text-[18px]" aria-hidden="true"></i>
+                </button>
+              </div>
+              <span x-show="v.isNew" class="mt-gutter-xs inline-flex rounded-full bg-light-secondary-container px-gutter-sm py-1 font-label text-label-sm text-light-on-secondary-container">New shop</span>
+              <p class="mt-gutter-xs min-h-8 font-body text-body-xs text-light-on-surface-variant line-clamp-2" x-text="v.location"></p>
+              <div class="mt-gutter-sm flex items-center justify-between gap-1">
+                <span :class="v.active ? 'text-success' : 'text-light-on-surface-variant'" class="inline-flex items-center gap-1 font-label text-label-sm">
+                  <span class="h-1.5 w-1.5 rounded-full" :class="v.active ? 'bg-success' : 'bg-light-outline'"></span>
+                  <span x-text="v.active ? 'Open' : 'Closed'"></span>
+                </span>
+                <button @click="openStore(v.id)" class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary">
+                  Menu<i data-lucide="arrow-up-right" class="text-[14px]" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        </template>
+      </div>
+      <div x-show="filteredShops.length === 0" class="rounded-lg border border-dashed border-light-outline-variant p-gutter-xl text-center">
+        <i data-lucide="store" class="mx-auto text-[32px] text-light-on-surface-variant" aria-hidden="true"></i>
+        <p class="mt-gutter-sm font-title text-title-md text-light-on-surface">No shops found</p>
+        <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface-variant">Try another search or filter.</p>
+        <button @click="shopSearch = ''; shopFilter = 'all'; shopCategory = 'all'; syncShopRoute()" class="mt-gutter-md font-label text-label-sm text-light-primary">Clear filters</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Customer bottom navigation -->
+  <nav x-cloak x-show="view === 'customer-home' || view === 'shops' || view === 'my-orders' || view === 'profile' || view === 'notifications'" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-light-surface border-t border-light-outline-variant px-gutter-md py-gutter-sm pb-[calc(8px+env(safe-area-inset-bottom))] grid grid-cols-4 items-center">
+    <button @click="setView('customer-home')" :class="view === 'customer-home' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs">
+      <i data-lucide="house" class="text-[22px]" aria-hidden="true"></i>
+      <span class="font-label text-label-sm">Home</span>
+    </button>
+    <button @click="shopFilter = 'all'; setView('shops')" :class="view === 'shops' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs">
+      <i data-lucide="store" class="text-[22px]" aria-hidden="true"></i>
+      <span class="font-label text-label-sm">Shops</span>
+    </button>
+    <button @click="setView('my-orders')" :class="view === 'my-orders' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs">
+      <i data-lucide="shopping-cart" class="text-[22px]" aria-hidden="true"></i>
+      <span class="font-label text-label-sm">Orders</span>
+    </button>
+    <button @click="setView('profile')" :class="view === 'profile' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs">
+      <i data-lucide="user" class="text-[22px]" aria-hidden="true"></i>
+      <span class="font-label text-label-sm">Profile</span>
+    </button>
+  </nav>
+
+  <nav x-cloak x-show="appMode === 'vendor' && ['vendor-home', 'vendor-queue', 'vendor-profile', 'vendor-menu'].includes(view)" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-light-surface border-t border-light-outline-variant px-gutter-md py-gutter-sm pb-[calc(8px+env(safe-area-inset-bottom))] grid grid-cols-3 items-center">
+    <button @click="setView('vendor-home')" :class="view === 'vendor-home' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs">
+      <i data-lucide="layout-dashboard" class="text-[22px]" aria-hidden="true"></i>
+      <span class="font-label text-label-sm">Home</span>
+    </button>
+    <button @click="setView('vendor-queue')" :class="view === 'vendor-queue' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs">
+      <i data-lucide="clipboard-list" class="text-[22px]" aria-hidden="true"></i>
+      <span class="font-label text-label-sm">Orders</span>
+    </button>
+    <button @click="setView('vendor-profile')" :class="view === 'vendor-profile' ? 'text-light-primary' : 'text-light-on-surface-variant'" class="flex flex-col items-center gap-gutter-xs">
+      <i data-lucide="user-round" class="text-[22px]" aria-hidden="true"></i>
+      <span class="font-label text-label-sm">Profile</span>
+    </button>
+  </nav>
+
+  <!-- ===== VENDOR WORKSPACE DASHBOARD ===== -->
+  <div x-cloak x-show="view === 'vendor-home'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="min-w-0">
+        <p class="font-body text-body-sm text-light-on-surface-variant">Vendor workspace</p>
+        <h1 class="truncate font-headline text-headline-lg-mobile text-light-on-surface" x-text="managedVendor?.name || 'Your shop'"></h1>
+      </div>
+      <button @click="setView('vendor-profile')" aria-label="Vendor profile" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-light-surface-container text-light-on-surface">
+        <i data-lucide="user-round" class="text-[21px]" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <main class="flex-1 px-page-margin pb-[88px] flex flex-col gap-section">
+      <section class="flex items-center justify-between gap-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container p-gutter-md">
+        <div class="min-w-0">
+          <p class="font-label text-label-sm text-light-on-surface-variant">Store status</p>
+          <p class="mt-gutter-xs flex items-center gap-gutter-xs font-title text-title-sm text-light-on-surface">
+            <span class="h-2 w-2 rounded-full" :class="vendorOpen ? 'bg-success' : 'bg-light-outline'"></span>
+            <span x-text="vendorOpen ? 'Open for orders' : 'Closed'"></span>
+          </p>
+        </div>
+        <button @click="toggleStoreOpen" :aria-pressed="vendorOpen" class="shrink-0 rounded-full bg-light-primary px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-primary" x-text="vendorOpen ? 'Close shop' : 'Open shop'"></button>
+      </section>
+
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <button @click="setView('vendor-queue')" class="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md text-left">
+          <span class="block font-label text-label-sm text-light-on-surface-variant">Orders today</span>
+          <span class="mt-gutter-xs block font-headline text-headline-md text-light-on-surface tabular-nums" x-text="vendorTodayOrders.length"></span>
+        </button>
+        <button @click="queueTab = 'New / Pending'; setView('vendor-queue')" class="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md text-left">
+          <span class="block font-label text-label-sm text-light-on-surface-variant">Needs attention</span>
+          <span class="mt-gutter-xs block font-headline text-headline-md text-light-primary tabular-nums" x-text="vendorNeedsAttentionCount"></span>
+        </button>
+        <article class="col-span-2 rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md">
+          <p class="font-label text-label-sm text-light-on-surface-variant">Paid orders today</p>
+          <p class="mt-gutter-xs font-headline text-headline-md text-light-primary tabular-nums" x-text="formatMoney(vendorTodaySales)"></p>
+        </article>
+      </section>
+
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <button @click="setView('vendor-menu')" class="flex min-h-14 items-center justify-center gap-gutter-sm rounded-full bg-light-primary px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-primary">
+          <i data-lucide="utensils" class="text-[18px]" aria-hidden="true"></i>Manage menu
+        </button>
+        <button @click="setView('vendor-queue')" class="flex min-h-14 items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface">
+          <i data-lucide="clipboard-list" class="text-[18px]" aria-hidden="true"></i>View orders
+        </button>
+      </section>
+
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-sm text-light-on-surface">Recent orders</h2>
+          <button @click="setView('vendor-queue')" class="font-label text-label-sm text-light-primary">See all</button>
+        </div>
+        <template x-for="order in vendorRecentOrders" :key="order.code">
+          <article class="flex items-center justify-between gap-gutter-sm rounded-lg border border-light-outline-variant bg-light-surface p-gutter-sm">
+            <div class="min-w-0">
+              <p class="font-mono text-mono-sm text-light-primary" x-text="order.code"></p>
+              <p class="mt-gutter-xs truncate font-body text-body-sm text-light-on-surface" x-text="order.customer"></p>
+            </div>
+            <div class="shrink-0 text-right">
+              <p class="font-title text-title-sm text-light-on-surface tabular-nums" x-text="formatMoney(order.total)"></p>
+              <p class="mt-gutter-xs font-label text-label-sm text-light-on-surface-variant" x-text="order.status.split('_').join(' ')"></p>
+            </div>
+          </article>
+        </template>
+        <p x-show="vendorRecentOrders.length === 0" class="rounded-lg border border-dashed border-light-outline-variant p-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant">New orders will show up here.</p>
+      </section>
+    </main>
   </div>
 
   <!-- ===== STOREFRONT & MENU (from FriedRiceSpecifyOrder.html structure) ===== -->
-  <div x-show="view === 'storefront'" class="min-h-[100dvh] w-full flex flex-col bg-light-surface pb-section">
+  <div x-cloak x-show="view === 'storefront'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface pb-section">
     <div class="relative w-full h-56 overflow-hidden rounded-b-xl">
       <img :src="`https://placehold.co/390x160/11371E/ffffff?text=${selectedVendor?.name}`" alt="" class="w-full h-full object-cover">
-      <button @click="setView('customer-home')" aria-label="Back to menu" class="absolute top-gutter-lg left-gutter-lg inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
-        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      <button @click="goBack" aria-label="Go back" class="absolute top-gutter-lg left-gutter-lg inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="chevron-left" class="text-[20px]" aria-hidden="true"></i>
       </button>
     </div>
 
     <div class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
       <h1 x-text="selectedVendor?.name || 'Store'" class="font-headline text-headline-lg-mobile text-center text-light-primary tracking-wide"></h1>
 
-      <!-- Two-Option Ordering Selector -->
-      <div class="grid grid-cols-2 rounded-full bg-light-surface-container border border-light-outline-variant p-gutter-xs" role="tablist" aria-label="Order mode">
-        <button type="button" role="tab" :class="orderMode === 'standard' ? 'rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-sm' : 'rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface'" @click="orderMode = 'standard'">
-          <span>Standard Plate</span>
-        </button>
-        <button type="button" role="tab" :class="orderMode === 'custom' ? 'rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-sm' : 'rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface'" @click="orderMode = 'custom'">
-          <span>Customize Order</span>
-        </button>
-      </div>
-
-      <!-- Standard Plate Panel -->
-      <div x-show="orderMode === 'standard'" class="flex flex-col gap-gutter-sm">
-        <template x-for="item in standardItems" :key="item.id">
-          <div class="rounded-md bg-light-surface border border-light-outline-variant overflow-hidden flex flex-col">
-            <img :src="item.image" :alt="item.name" class="w-full h-[180px] object-cover" />
-            <div class="p-gutter-md flex flex-col gap-gutter-sm">
-              <div class="flex flex-col gap-gutter-xs min-w-0">
-                <span class="font-title text-title-md text-light-on-surface" x-text="item.name"></span>
-                <span class="font-body text-body-sm text-light-on-surface-variant line-clamp-2" x-text="item.desc"></span>
-                <span class="font-title text-title-md text-light-primary tabular-nums" x-text="formatMoney(item.price)"></span>
-              </div>
-              <div class="flex w-full min-h-[44px] rounded-md overflow-hidden border border-light-outline-variant" style="touch-action: manipulation;">
-                <template x-if="item.qty === 0">
-                  <button type="button" @click="increaseStd(item)" class="w-full min-h-[44px] flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary font-label text-label-md transition-colors hover:bg-light-secondary">
-                    <span class="material-symbols-outlined text-[18px]">add</span>
-                    <span>Add</span>
-                  </button>
-                </template>
-                <template x-if="item.qty > 0">
-                  <div class="flex w-full">
-                    <button type="button" @click="decreaseStd(item)" class="flex-1 min-h-[44px] flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors">
-                      <span class="material-symbols-outlined text-[20px]">remove</span>
-                    </button>
-                    <span class="flex items-center justify-center font-label text-label-md text-light-on-surface tabular-nums min-w-[40px]" x-text="item.qty"></span>
-                    <button type="button" @click="increaseStd(item)" class="flex-1 min-h-[44px] flex items-center justify-center text-light-primary hover:bg-light-surface-container-low transition-colors">
-                      <span class="material-symbols-outlined text-[20px]">add</span>
-                    </button>
-                  </div>
-                </template>
-              </div>
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-sm text-light-on-surface">Menu</h2>
+        <template x-for="item in vendorMenuItems.filter(menuItem => menuItem.available)" :key="item.id">
+          <article class="flex items-start gap-gutter-md rounded-lg border border-light-outline-variant bg-light-surface p-gutter-sm">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-light-surface-container text-light-primary">
+              <i data-lucide="utensils" class="text-[22px]" aria-hidden="true"></i>
             </div>
-          </div>
-        </template>
-      </div>
-
-      <!-- Customize Order Panel -->
-      <div x-show="orderMode === 'custom'" class="grid grid-cols-2 gap-gutter-md">
-        <template x-for="item in customItems" :key="item.id">
-          <div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm min-w-0">
-            <div class="flex flex-col gap-gutter-xs min-w-0">
-              <div class="flex items-center gap-gutter-xs min-w-0">
-                <span :class="item.icon" class="material-symbols-outlined text-[20px] text-light-primary shrink-0"></span>
-                <span class="font-title text-title-sm text-light-on-surface truncate" x-text="item.name"></span>
-              </div>
-              <span class="font-body text-body-sm text-light-on-surface-variant line-clamp-1" x-text="item.desc"></span>
-              <span class="font-title text-title-sm text-light-on-surface tabular-nums" x-text="formatMoney(item.price)"></span>
-            </div>
-            <div class="flex w-full min-h-[44px] rounded-md overflow-hidden border border-light-outline-variant" style="touch-action: manipulation;">
-              <template x-if="item.qty === 0">
-                <button type="button" @click="increaseCust(item)" class="w-full min-h-[44px] flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary font-label text-label-md transition-colors hover:bg-light-secondary">
-                  <span class="material-symbols-outlined text-[18px]">add</span>
-                  <span>Add</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-gutter-xs">
+                <h3 class="font-title text-title-sm text-light-on-surface" x-text="item.name"></h3>
+                <button @click="toggleFavoriteFood(item.id)" :aria-label="favoriteFoodIds.includes(item.id) ? `Remove ${item.name} from favourite foods` : `Add ${item.name} to favourite foods`" :class="favoriteFoodIds.includes(item.id) ? 'favorite-active text-light-primary' : 'text-light-on-surface-variant'" class="shrink-0 p-gutter-xs">
+                  <i data-lucide="heart" class="text-[18px]" aria-hidden="true"></i>
                 </button>
-              </template>
-              <template x-if="item.qty > 0">
-                <div class="flex w-full">
-                  <button type="button" @click="decreaseCust(item)" class="flex-1 min-h-[44px] flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors">
-                    <span class="material-symbols-outlined text-[20px]">remove</span>
-                  </button>
-                  <span class="flex items-center justify-center font-label text-label-md text-light-on-surface tabular-nums min-w-[40px]" x-text="item.qty"></span>
-                  <button type="button" @click="increaseCust(item)" class="flex-1 min-h-[44px] flex items-center justify-center text-light-primary hover:bg-light-surface-container-low transition-colors">
-                    <span class="material-symbols-outlined text-[20px]">add</span>
-                  </button>
-                </div>
+              </div>
+              <p class="mt-gutter-xs font-body text-body-xs text-light-on-surface-variant" x-text="item.desc"></p>
+              <div class="mt-gutter-sm flex items-center justify-between gap-gutter-xs">
+                <span class="font-title text-title-sm text-light-primary tabular-nums" x-text="formatMoney(item.price)"></span>
+                <button @click="item.template === 'none' ? addMenuItemToCart(item) : openDishCustomizer(item)" :disabled="!selectedVendor?.active" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary disabled:opacity-50">
+                  <i :data-lucide="item.template === 'none' ? 'plus' : 'sliders-horizontal'" class="text-[14px]" aria-hidden="true"></i>
+                  <span x-text="item.template === 'none' ? 'Add' : 'Customize'"></span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </template>
+      </section>
+
+      <div x-show="vendorMenuItems.filter(item => item.available).length === 0" class="rounded-lg border border-dashed border-light-outline-variant p-gutter-xl text-center">
+        <p class="font-title text-title-sm text-light-on-surface">No dishes available right now</p>
+        <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface-variant" x-text="selectedVendor?.active ? 'Check back soon for the menu.' : 'This shop is currently closed.'"></p>
+      </div>
+
+      <section x-show="customizingItem" class="overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container p-gutter-sm sm:p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-xs py-gutter-xs">
+          <div class="min-w-0">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Make it yours</p>
+            <h2 class="truncate font-title text-title-md text-light-on-surface" x-text="customizingItem?.name"></h2>
+          </div>
+          <button @click="customizingItem = null" aria-label="Close customization" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-light-surface text-light-on-surface-variant">
+            <i data-lucide="x" class="text-[18px]" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div x-show="customizingItem?.template === 'rice'" class="mt-gutter-sm grid grid-cols-2 gap-gutter-xs">
+          <template x-for="option in [
+            { key: 'extraRice', label: 'Extra rice', price: dishOptionPrices.rice },
+            { key: 'chicken', label: 'Chicken', price: dishOptionPrices.chicken },
+            { key: 'fish', label: 'Fish', price: dishOptionPrices.fish },
+            { key: 'eggs', label: 'Egg', price: dishOptionPrices.egg },
+          ]" :key="option.key">
+            <div class="min-w-0 rounded-lg bg-light-surface p-gutter-sm">
+              <div class="min-w-0">
+                <p class="truncate font-label text-label-sm text-light-on-surface" x-text="option.label"></p>
+                <p class="font-body text-body-xs text-light-on-surface-variant" x-text="`${formatMoney(option.price)} each`"></p>
+              </div>
+              <div class="mt-gutter-xs flex h-9 items-center justify-between rounded-full border border-light-outline-variant bg-light-surface-container px-1">
+                <button type="button" @click="adjustDishQuantity(option.key, -1)" :disabled="optionQuantity(dishBuilder[option.key]) === 0" :aria-label="`Remove ${option.label}`" class="flex h-7 w-7 items-center justify-center rounded-full text-light-primary disabled:text-light-outline">
+                  <i data-lucide="minus" class="text-[15px]" aria-hidden="true"></i>
+                </button>
+                <span class="min-w-4 text-center font-label text-label-sm text-light-on-surface tabular-nums" x-text="optionQuantity(dishBuilder[option.key])"></span>
+                <button type="button" @click="adjustDishQuantity(option.key, 1)" :disabled="optionQuantity(dishBuilder[option.key]) >= 5" :aria-label="`Add ${option.label}`" class="flex h-7 w-7 items-center justify-center rounded-full text-light-primary disabled:text-light-outline">
+                  <i data-lucide="plus" class="text-[15px]" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </template>
+
+          <div class="col-span-2 rounded-lg bg-light-surface p-gutter-sm">
+            <div class="flex items-baseline justify-between gap-gutter-xs">
+              <p class="font-label text-label-sm text-light-on-surface">Sauce</p>
+              <p class="font-body text-body-xs text-light-on-surface-variant" x-text="`${formatMoney(dishOptionPrices.sauce)} per add-on`"></p>
+            </div>
+            <div class="mt-gutter-xs flex flex-wrap gap-gutter-xs">
+              <template x-for="sauce in ['Shito', 'Green sauce', 'Stew']" :key="sauce">
+                <button type="button" @click="dishBuilder.sauce = dishBuilder.sauce === sauce ? '' : sauce" :aria-pressed="dishBuilder.sauce === sauce" :class="dishBuilder.sauce === sauce ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface text-light-on-surface'" class="rounded-full border px-gutter-md py-gutter-xs font-label text-label-sm" x-text="sauce"></button>
               </template>
             </div>
           </div>
-        </template>
-
-        <div class="col-span-2 grid grid-cols-3 gap-gutter-sm">
-          <template x-for="addon in addons" :key="addon.name">
-            <button type="button" @click="toggleAddon(addon)" :class="addon.active ? 'bg-light-primary text-light-on-primary' : 'rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center gap-gutter-xs hover:bg-light-surface-container-low'" class="transition-colors">
-              <span class="material-symbols-outlined text-[18px]" :class="addon.active ? 'text-light-on-primary' : 'text-light-primary'" aria-hidden="true">add_box</span>
-              <span class="font-label text-label-sm text-center" :class="addon.active ? 'text-light-on-primary' : 'text-light-on-surface'" x-text="addon.name"></span>
-            </button>
-          </template>
+          <div class="col-span-2 rounded-lg bg-light-surface p-gutter-sm">
+            <div class="flex items-baseline justify-between gap-gutter-xs">
+              <p class="font-label text-label-sm text-light-on-surface">Sides</p>
+              <p class="font-body text-body-xs text-light-on-surface-variant" x-text="`${formatMoney(dishOptionPrices.side)} each`"></p>
+            </div>
+            <div class="mt-gutter-xs flex flex-wrap gap-gutter-xs">
+              <template x-for="side in ['Salad', 'Plantain']" :key="side">
+                <button type="button" @click="toggleDishSide(side)" :aria-pressed="dishBuilder.sides.includes(side)" :class="dishBuilder.sides.includes(side) ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface text-light-on-surface'" class="rounded-full border px-gutter-md py-gutter-xs font-label text-label-sm" x-text="side"></button>
+              </template>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <button @click="goCheckout" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary">
-        <span>Go to Checkout</span>
-      </button>
+        <div x-show="customizingItem?.template === 'swallow'" class="mt-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="rounded-lg bg-light-surface p-gutter-sm">
+            <div class="flex items-baseline justify-between gap-gutter-xs">
+              <p class="font-label text-label-sm text-light-on-surface">Extra portions</p>
+              <p class="font-body text-body-xs text-light-on-surface-variant" x-text="`${formatMoney(dishOptionPrices.swallow)} each`"></p>
+            </div>
+            <div class="mt-gutter-xs flex h-9 items-center justify-between rounded-full border border-light-outline-variant bg-light-surface-container px-1">
+              <button type="button" @click="adjustDishQuantity('extraSwallow', -1)" :disabled="optionQuantity(dishBuilder.extraSwallow) === 0" aria-label="Remove extra portion" class="flex h-7 w-7 items-center justify-center rounded-full text-light-primary disabled:text-light-outline">
+                <i data-lucide="minus" class="text-[15px]" aria-hidden="true"></i>
+              </button>
+              <span class="min-w-4 text-center font-label text-label-sm text-light-on-surface tabular-nums" x-text="optionQuantity(dishBuilder.extraSwallow)"></span>
+              <button type="button" @click="adjustDishQuantity('extraSwallow', 1)" :disabled="optionQuantity(dishBuilder.extraSwallow) >= 5" aria-label="Add extra portion" class="flex h-7 w-7 items-center justify-center rounded-full text-light-primary disabled:text-light-outline">
+                <i data-lucide="plus" class="text-[15px]" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div class="rounded-lg bg-light-surface p-gutter-sm">
+            <div class="flex items-baseline justify-between gap-gutter-xs">
+              <p class="font-label text-label-sm text-light-on-surface">Soup</p>
+              <p class="font-body text-body-xs text-light-on-surface-variant" x-text="`${formatMoney(dishOptionPrices.soup)} each`"></p>
+            </div>
+            <div class="mt-gutter-xs flex flex-wrap gap-gutter-xs">
+              <template x-for="soup in ['', 'Palm nut', 'Groundnut', 'Light']" :key="soup || 'none'">
+                <button type="button" @click="dishBuilder.soup = soup" :aria-pressed="dishBuilder.soup === soup" :class="dishBuilder.soup === soup ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface text-light-on-surface'" class="rounded-full border px-gutter-md py-gutter-xs font-label text-label-sm" x-text="soup || 'No extra'"></button>
+              </template>
+            </div>
+          </div>
+          <div class="rounded-lg bg-light-surface p-gutter-sm">
+            <div class="flex items-baseline justify-between gap-gutter-xs">
+              <p class="font-label text-label-sm text-light-on-surface">Extra protein</p>
+              <p class="font-body text-body-xs text-light-on-surface-variant" x-text="formatMoney(dishOptionPrices.protein)"></p>
+            </div>
+            <div class="mt-gutter-xs flex flex-wrap gap-gutter-xs">
+              <template x-for="protein in ['none', 'Fish', 'Meat']" :key="protein">
+                <button type="button" @click="dishBuilder.swallowProtein = protein" :aria-pressed="dishBuilder.swallowProtein === protein" :class="dishBuilder.swallowProtein === protein ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface text-light-on-surface'" class="rounded-full border px-gutter-md py-gutter-xs font-label text-label-sm" x-text="protein === 'none' ? 'No extra' : protein"></button>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <div x-show="customizingItem?.template === 'drink'" class="mt-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="rounded-lg bg-light-surface p-gutter-sm">
+            <p class="font-label text-label-sm text-light-on-surface">Choose a flavor</p>
+            <div class="mt-gutter-xs flex flex-wrap gap-gutter-xs">
+              <template x-for="flavor in ['Classic', 'Strawberry', 'Mango', 'Vanilla']" :key="flavor">
+                <button type="button" @click="dishBuilder.drinkFlavor = flavor" :aria-pressed="dishBuilder.drinkFlavor === flavor" :class="dishBuilder.drinkFlavor === flavor ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface text-light-on-surface'" class="rounded-full border px-gutter-md py-gutter-xs font-label text-label-sm" x-text="flavor"></button>
+              </template>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-gutter-xs">
+            <button type="button" @click="dishBuilder.extraPearls = !dishBuilder.extraPearls" :aria-pressed="dishBuilder.extraPearls" :class="dishBuilder.extraPearls ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface text-light-on-surface'" class="rounded-full border px-gutter-md py-gutter-xs font-label text-label-sm">
+              Extra pearls <span x-text="`+${formatMoney(dishOptionPrices.pearls)}`"></span>
+            </button>
+            <button type="button" @click="dishBuilder.noIce = !dishBuilder.noIce" :aria-pressed="dishBuilder.noIce" :class="dishBuilder.noIce ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface text-light-on-surface'" class="rounded-full border px-gutter-md py-gutter-xs font-label text-label-sm">No ice</button>
+          </div>
+        </div>
+
+        <div class="mt-gutter-sm flex items-center gap-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
+          <button @click="customizingItem = null" class="rounded-full px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Cancel</button>
+          <button @click="addCustomizedDish" class="flex min-h-11 flex-1 items-center justify-center gap-gutter-sm rounded-full bg-light-primary px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-primary">
+            <span>Add to basket</span>
+            <span aria-hidden="true">·</span>
+            <span class="tabular-nums" x-text="formatMoney(dishBuilderTotal)"></span>
+          </button>
+        </div>
+      </section>
     </div>
   </div>
 
   <!-- ===== CART & CHECKOUT ===== -->
-  <div x-show="view === 'cart'" class="min-h-[100dvh] w-full flex flex-col bg-light-surface pb-section">
+  <div x-cloak x-show="view === 'cart'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface pb-section">
     <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <button @click="setView('storefront')" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
-        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      <button @click="goBack" aria-label="Go back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="chevron-left" class="text-[20px]" aria-hidden="true"></i>
       </button>
       <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Cart</h1>
       <div class="w-9"></div>
@@ -400,7 +758,7 @@
 
     <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
       <div x-show="cart.items.length === 0" class="flex-1 flex flex-col items-center justify-center text-center">
-        <span class="material-symbols-outlined text-[64px] text-light-on-surface-variant mb-4">shopping_basket</span>
+        <i data-lucide="shopping-basket" class="text-[64px] text-light-on-surface-variant mb-4" aria-hidden="true"></i>
         <h2 class="font-headline text-headline-md text-light-on-surface">Your basket is empty</h2>
         <p class="font-body text-body-md text-light-on-surface-variant text-center">Add some food from a campus spot to get started.</p>
         <button @click="setView('customer-home')" class="mt-gutter-lg w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary transition-colors">Browse Spots</button>
@@ -410,10 +768,10 @@
         <h2 class="font-headline text-headline-md text-light-on-surface">Order from <span x-text="cart.vendorName"></span></h2>
 
         <div class="flex flex-col gap-gutter-sm">
-          <template x-for="(item, index) in cart.items" :key="item.id">
+          <template x-for="(item, index) in cart.items" :key="item.cartKey || item.id">
             <div class="flex items-center gap-gutter-md bg-light-surface border border-light-outline-variant rounded-lg p-gutter-sm">
               <div class="w-12 h-12 rounded-sm bg-light-surface-container flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[24px] text-light-on-surface-variant">fast_food</span>
+                <i data-lucide="utensils" class="text-[24px] text-light-on-surface-variant" aria-hidden="true"></i>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex justify-between">
@@ -422,16 +780,17 @@
                 </div>
                 <div class="flex items-center gap-gutter-sm mt-gutter-xs">
                   <button type="button" @click="item.qty > 1 ? item.qty-- : null" class="w-5 h-5 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
-                    <span class="material-symbols-outlined text-[14px]">remove</span>
+                    <i data-lucide="minus" class="text-[14px]" aria-hidden="true"></i>
                   </button>
                   <span class="font-label text-label-md text-light-on-surface tabular-nums w-4 text-center" x-text="item.qty"></span>
                   <button type="button" @click="item.qty++" class="w-5 h-5 rounded-full flex items-center justify-center text-light-primary hover:bg-light-surface-container-low">
-                    <span class="material-symbols-outlined text-[14px]">add</span>
+                    <i data-lucide="plus" class="text-[14px]" aria-hidden="true"></i>
                   </button>
                   <button type="button" @click="removeFromCart(index)" class="text-light-error hover:bg-light-error-container/20 p-gutter-xs">
-                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                    <i data-lucide="trash-2" class="text-[18px]" aria-hidden="true"></i>
                   </button>
                 </div>
+                <p x-show="item.addonsSummary" class="mt-gutter-xs font-body text-body-xs text-light-on-surface-variant" x-text="item.addonsSummary"></p>
               </div>
             </div>
           </template>
@@ -439,7 +798,7 @@
 
         <div class="mt-gutter-md rounded-lg bg-light-surface-container border border-light-outline-variant p-gutter-md">
           <button type="button" @click="clearCart" class="w-full text-left text-light-error text-sm hover:bg-light-error-container/20 p-gutter-md">
-            <span class="material-symbols-outlined text-[16px] mr-2">delete_forever</span>Clear Basket
+            <i data-lucide="trash-2" class="text-[16px] mr-2" aria-hidden="true"></i>Clear Basket
           </button>
         </div>
 
@@ -466,65 +825,46 @@
               <span class="font-body text-body-sm text-light-on-surface">Card</span>
             </label>
           </div>
-          <div x-show="paymentMethod === 'momo'" class="mt-gutter-md flex flex-col gap-gutter-sm">
-            <label class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-md text-light-on-surface">Mobile Money Number</span>
-              <input type="tel" x-model="momoPhone" inputmode="numeric" placeholder="e.g., 024 555 0192" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-            </label>
-          </div>
-          <div x-show="paymentMethod === 'card'" class="mt-gutter-md flex flex-col gap-gutter-sm">
-            <label class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-md text-light-on-surface">Card Number</span>
-              <input type="text" x-model="cardNumber" placeholder="â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-            </label>
-            <div class="grid grid-cols-2 gap-gutter-sm">
-              <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface">Expiry</span>
-                <input type="text" x-model="cardExpiry" placeholder="MM/YY" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-              </label>
-              <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface">CVC</span>
-                <input type="text" x-model="cardCvc" placeholder="â€¢â€¢â€¢" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-              </label>
-            </div>
-          </div>
+          <p class="mt-gutter-md rounded-md bg-light-surface px-gutter-md py-gutter-sm font-body text-body-xs text-light-on-surface-variant">Demo checkout only. No card or Mobile Money details are collected and no real payment is processed.</p>
         </div>
 
-        <button @click="placeOrder" :disabled="loading" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary transition-colors mt-gutter-lg">Pay &amp; Place Order</button>
+        <p x-show="checkoutError" class="font-body text-body-sm text-light-error" x-text="checkoutError"></p>
+        <button @click="startPayment" :disabled="loading" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary transition-colors mt-gutter-lg">Continue to payment</button>
       </div>
     </main>
   </div>
 
   <!-- ===== ORDER CONFIRMATION (from OrderCompleted.html) ===== -->
-  <div x-show="view === 'order-confirmation'" class="min-h-[100dvh] w-full flex flex-col justify-between gap-section">
+  <div x-cloak x-show="view === 'order-confirmation'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="min-h-[100dvh] w-full flex flex-col justify-between gap-section">
     <header class="pt-gutter-md text-center">
-      <h1 class="font-headline text-headline-lg-mobile text-light-primary tracking-wide">ORDER WAS COMPLETED</h1>
+      <h1 class="font-headline text-headline-lg-mobile text-light-primary tracking-wide">ORDER RECEIVED</h1>
     </header>
 
     <div class="flex-1 flex flex-col items-center justify-center gap-gutter-md">
       <img src="https://placehold.co/320x240/11371E/ffffff?text=Placeholder" class="w-24 h-24 object-contain rounded-full bg-success bg-opacity-10">
       <div class="inline-flex items-center gap-gutter-xs rounded-full bg-light-secondary-container border border-light-outline-variant px-gutter-md py-gutter-xs">
         <span class="font-mono text-mono-sm text-light-primary" x-text="orderCode"></span>
-        <span class="font-label text-label-sm text-success">Â· Pending</span>
+        <span class="font-label text-label-sm text-success">- Payment complete</span>
       </div>
-      <p class="font-body text-body-md text-light-on-surface-variant">Total <span class="font-mono text-mono-sm text-light-primary tabular-nums" x-text="formatMoney(orders[0]?.total || 0)"></span></p>
+      <p class="font-body text-body-md text-light-on-surface-variant">Total <span class="font-mono text-mono-sm text-light-primary tabular-nums" x-text="formatMoney(orders.find(order => order.code === orderCode)?.total || 0)"></span></p>
     </div>
 
     <div class="pb-gutter-lg">
-      <button @click="setView('my-orders')" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary">
-        <span>DONE</span>
+      <button @click="setView('order-tracker')" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary">
+        <span>TRACK ORDER</span>
       </button>
+      <button @click="setView('my-orders')" class="mt-gutter-sm w-full text-center font-label text-label-md text-light-primary">View all orders</button>
     </div>
   </div>
 
   <!-- ===== ORDER TRACKING (from OrderOnTheWay.html) ===== -->
-  <div x-show="view === 'order-tracker'" class="min-h-[100dvh] w-full flex flex-col justify-between gap-section">
+  <div x-cloak x-show="view === 'order-tracker'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col justify-between gap-section">
     <div class="flex flex-col gap-gutter-xs pt-gutter-sm">
       <div class="flex items-center gap-gutter-md">
         <div class="flex-1 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
           <div :class="orderStatus === 'pending' ? 'w-1/5' : orderStatus === 'confirmed' ? 'w-2/5' : orderStatus === 'preparing' ? 'w-3/5' : orderStatus === 'out_for_delivery' ? 'w-4/5' : 'w-5/5'" class="h-full rounded-full bg-light-primary transition-all duration-300"></div>
         </div>
-        <span class="material-symbols-outlined text-[24px] text-light-on-surface">hourglass_empty</span>
+        <i data-lucide="clock-3" class="text-[24px] text-light-on-surface" aria-hidden="true"></i>
       </div>
       <div class="flex items-center justify-between">
         <span class="font-label text-label-sm text-light-primary" x-text="orderProgressText"></span>
@@ -535,7 +875,7 @@
     <div class="flex-1 flex flex-col items-center justify-center gap-gutter-lg">
       <img src="https://placehold.co/320x240/11371E/ffffff?text=Placeholder" class="w-40 h-40 object-contain">
       <div class="w-full flex flex-col gap-gutter-xs px-gutter-sm">
-        <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Your order is on the way</h1>
+        <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" x-text="orderStatus === 'delivered' ? 'Order delivered' : orderStatus === 'out_for_delivery' ? 'Your order is on the way' : orderStatus === 'preparing' ? 'Your order is being prepared' : orderStatus === 'confirmed' ? 'Shop confirmed your order' : (orders.find(order => order.code === orderCode)?.paymentConfirmed ? 'Payment confirmed; waiting for acceptance' : 'Waiting for shop confirmation')"></h1>
         <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Keep your Order Code ready for a fast handover.</p>
         <div class="mt-gutter-sm rounded-lg bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between">
           <div class="flex flex-col">
@@ -543,7 +883,7 @@
             <span class="font-mono text-title-lg text-light-primary tracking-wider" x-text="orderCode"></span>
           </div>
           <button type="button" @click="copyOrderCode" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-xs font-label text-label-sm text-light-primary hover:bg-light-surface-container-low">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+            <i data-lucide="copy" class="text-[16px]" aria-hidden="true"></i>
             <span>Copy</span>
           </button>
         </div>
@@ -559,7 +899,7 @@
   </div>
 
   <!-- ===== ORDER FAILED (from CustomerOrders.html) ===== -->
-  <div x-show="view === 'order-failed'" class="min-h-[100dvh] w-full flex flex-col justify-between gap-section">
+  <div x-cloak x-show="view === 'order-failed'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col justify-between gap-section">
     <header class="pt-gutter-md text-center">
       <h1 class="font-headline text-headline-lg-mobile text-light-primary tracking-wide">ORDER FAILED</h1>
     </header>
@@ -570,7 +910,7 @@
     </div>
 
     <div class="pb-gutter-lg flex flex-col gap-gutter-sm">
-      <button @click="setView('cart')" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary">
+      <button @click="retryLatestPayment" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary">
         <span>RETRY PAYMENT</span>
       </button>
       <button @click="setView('my-orders')" class="w-full inline-flex items-center justify-center rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant px-gutter-xl py-gutter-md font-label text-label-lg hover:bg-light-surface-container-low">
@@ -580,10 +920,10 @@
   </div>
 
   <!-- ===== MY ORDERS ===== -->
-  <div x-show="view === 'my-orders'" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
+  <div x-cloak x-show="view === 'my-orders'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-3" x-transition:enter-end="opacity-100 translate-x-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
     <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <button @click="setView('customer-home')" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
-        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      <button @click="goBack" aria-label="Go back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="chevron-left" class="text-[20px]" aria-hidden="true"></i>
       </button>
       <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">My Orders</h1>
       <div class="w-9"></div>
@@ -591,7 +931,7 @@
 
     <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
       <div x-show="orders.length === 0" class="flex-1 flex flex-col items-center justify-center text-center">
-        <span class="material-symbols-outlined text-[64px] text-light-on-surface-variant mb-4">receipt</span>
+        <i data-lucide="receipt-text" class="text-[64px] text-light-on-surface-variant mb-4" aria-hidden="true"></i>
         <h2 class="font-headline text-headline-md text-light-on-surface">No orders yet</h2>
         <p class="font-body text-body-md text-light-on-surface-variant text-center">Place your first order from a campus spot.</p>
       </div>
@@ -611,6 +951,34 @@
               <span class="font-title text-title-md text-light-on-surface tabular-nums" x-text="formatMoney(o.total)"></span>
               <span :class="o.payment === 'successful' ? 'text-success' : 'text-light-error'" class="font-label text-label-sm text-light-on-surface" x-text="o.payment === 'successful' ? 'Paid' : 'Payment Failed'"></span>
             </div>
+            <div x-show="o.items && o.items.length" class="mt-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
+              <p class="mb-gutter-xs font-label text-label-sm text-light-on-surface-variant">Items</p>
+              <div class="flex flex-col gap-gutter-xs">
+                <template x-for="(item, index) in o.items" :key="item.cartKey || item.id || index">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="min-w-0 font-body text-body-sm text-light-on-surface">
+                      <span x-text="`${item.qty} × ${item.name}`"></span>
+                      <span x-show="item.addonsSummary" class="block font-body text-body-xs text-light-on-surface-variant" x-text="item.addonsSummary"></span>
+                    </span>
+                    <span class="shrink-0 font-body text-body-sm text-light-on-surface-variant tabular-nums" x-text="formatMoney(item.price * item.qty)"></span>
+                  </div>
+                </template>
+              </div>
+            </div>
+            <div x-show="o.location || o.paymentMethod" class="mt-gutter-sm grid grid-cols-2 gap-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
+              <div x-show="o.location">
+                <p class="font-label text-label-sm text-light-on-surface-variant">Pickup / delivery</p>
+                <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface" x-text="o.location"></p>
+              </div>
+              <div x-show="o.paymentMethod">
+                <p class="font-label text-label-sm text-light-on-surface-variant">Payment method</p>
+                <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface" x-text="o.paymentMethod"></p>
+              </div>
+            </div>
+            <div class="mt-gutter-sm flex justify-end border-t border-light-outline-variant pt-gutter-sm">
+              <button x-show="o.payment === 'failed'" @click="retryPayment(o)" class="rounded-full bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary">Retry payment</button>
+              <button x-show="o.payment === 'successful'" @click="orderCode = o.code; setView('order-tracker')" class="rounded-full border border-light-outline-variant px-gutter-md py-gutter-xs font-label text-label-sm text-light-primary">Track order</button>
+            </div>
           </div>
         </template>
       </div>
@@ -618,10 +986,10 @@
   </div>
 
   <!-- ===== PROFILE & SETTINGS ===== -->
-  <div x-show="view === 'profile'" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
+  <div x-cloak x-show="view === 'profile'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-3" x-transition:enter-end="opacity-100 translate-x-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
     <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <button @click="setView('customer-home')" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
-        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      <button @click="goBack" aria-label="Go back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="chevron-left" class="text-[20px]" aria-hidden="true"></i>
       </button>
       <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Profile</h1>
       <div class="w-9"></div>
@@ -631,10 +999,23 @@
       <div class="flex items-center gap-gutter-md">
         <img src="https://placehold.co/64x64/11371E/ffffff?text=M" alt="Profile" class="w-16 h-16 rounded-full object-cover border border-light-outline-variant">
         <div class="flex flex-col">
-          <h2 class="font-headline text-headline-md text-light-on-surface" x-text="user?.name || 'â€”'"></h2>
-          <p class="font-body text-body-sm text-light-on-surface-variant" x-text="user?.email || 'â€”'"></p>
+          <h2 class="font-headline text-headline-md text-light-on-surface" x-text="user?.name || profileName"></h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" x-text="user?.email || profileEmail"></p>
         </div>
       </div>
+
+      <section class="rounded-lg border border-light-outline-variant bg-light-surface-container p-gutter-md">
+        <h3 class="font-title text-title-sm text-light-on-surface">App mode</h3>
+        <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface-variant">Use one account to order food or manage a campus shop.</p>
+        <div class="mt-gutter-md grid grid-cols-2 gap-gutter-sm" role="group" aria-label="Choose app mode">
+          <button @click="setAppMode('customer')" :aria-pressed="appMode === 'customer'" :class="appMode === 'customer' ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface text-light-on-surface border-light-outline-variant'" class="flex min-h-11 items-center justify-center gap-gutter-xs rounded-full border px-gutter-md py-gutter-sm font-label text-label-sm">
+            <i data-lucide="shopping-bag" class="text-[16px]" aria-hidden="true"></i>Customer
+          </button>
+          <button @click="setAppMode('vendor')" :aria-pressed="appMode === 'vendor'" :class="appMode === 'vendor' ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface text-light-on-surface border-light-outline-variant'" class="flex min-h-11 items-center justify-center gap-gutter-xs rounded-full border px-gutter-md py-gutter-sm font-label text-label-sm">
+            <i data-lucide="store" class="text-[16px]" aria-hidden="true"></i>Vendor
+          </button>
+        </div>
+      </section>
 
       <div class="flex items-center gap-gutter-md pt-gutter-sm">
         <label class="flex items-center gap-gutter-sm cursor-pointer">
@@ -642,6 +1023,24 @@
           <span class="font-body text-body-md text-light-on-surface">Dark Mode</span>
         </label>
       </div>
+
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <article class="rounded-lg border border-light-outline-variant bg-light-surface-container p-gutter-md">
+          <p class="font-label text-label-sm text-light-on-surface-variant">Spent this week</p>
+          <p class="mt-gutter-xs font-title text-title-md text-light-primary tabular-nums" x-text="formatMoney(weeklySpendTotal)"></p>
+        </article>
+        <article class="rounded-lg border border-light-outline-variant bg-light-surface-container p-gutter-md">
+          <p class="font-label text-label-sm text-light-on-surface-variant">Latest order</p>
+          <p class="mt-gutter-xs truncate font-title text-title-sm text-light-on-surface" x-text="latestOrder?.vendor || 'No orders yet'"></p>
+          <p x-show="latestOrder" class="mt-gutter-xs font-body text-body-xs text-light-on-surface-variant" x-text="latestOrder?.code"></p>
+          <button x-show="latestOrder" @click="latestOrder.payment === 'failed' ? retryPayment(latestOrder) : (orderCode = latestOrder.code, setView('order-tracker'))" class="mt-gutter-sm font-label text-label-sm text-light-primary" x-text="latestOrder?.payment === 'failed' ? 'Retry payment' : 'Track order'"></button>
+        </article>
+      </section>
+
+      <button @click="shopFilter = 'favorites'; shopCategory = 'all'; setView('shops')" class="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md text-left">
+        <span class="block font-label text-label-sm text-light-on-surface-variant">Favourite shops</span>
+        <span class="mt-gutter-xs block font-title text-title-sm text-light-on-surface" x-text="favoriteSpotSummary"></span>
+      </button>
 
       <div class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md mt-gutter-md">
         <h3 class="font-title text-title-sm text-light-on-surface mb-gutter-sm">Account Details</h3>
@@ -669,61 +1068,125 @@
         </div>
       </div>
 
+      <section class="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md">
+        <h3 class="font-title text-title-sm text-light-on-surface">Preferences</h3>
+        <label class="mt-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-body text-body-sm text-light-on-surface-variant">App language</span>
+          <select x-model="interfaceLanguage" @change="saveProfile" class="rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface">
+            <option>English</option><option>Twi</option><option>Ga</option><option>Ewe</option>
+          </select>
+        </label>
+        <label class="mt-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-body text-body-sm text-light-on-surface-variant">Meal names</span>
+          <select x-model="mealLanguage" @change="saveProfile" class="rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface">
+            <option>English</option><option>Twi</option><option>Ga</option><option>Ewe</option>
+          </select>
+        </label>
+        <p class="mt-gutter-sm font-body text-body-xs text-light-on-surface-variant">Language options are saved locally; translated copy will be added with localization support.</p>
+      </section>
+
       <button @click="logout" class="mt-gutter-lg w-full inline-flex items-center justify-center rounded-full bg-light-error text-light-on-error px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-error/90 transition-colors">Sign Out</button>
     </main>
   </div>
 
   <!-- ===== VENDOR: STORE PROFILE ===== -->
-  <div x-show="view === 'vendor-profile'" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
+  <div x-cloak x-show="view === 'vendor-profile'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
     <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <button @click="setView('customer-home')" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
-        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      <button @click="goBack" aria-label="Go back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="chevron-left" class="text-[20px]" aria-hidden="true"></i>
       </button>
       <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Store Profile</h1>
       <div class="w-9"></div>
     </header>
 
     <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
-      <form @submit.prevent="alert('Store profile saved')" class="flex flex-col gap-gutter-lg">
+      <section class="flex items-center justify-between gap-gutter-sm rounded-lg border border-light-outline-variant bg-light-surface-container p-gutter-md">
+        <div>
+          <p class="font-label text-label-sm text-light-on-surface-variant">Vendor mode</p>
+          <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface">Manage your shop and orders here.</p>
+        </div>
+        <button @click="setAppMode('customer')" class="shrink-0 rounded-full border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-label text-label-sm text-light-primary">Switch to customer</button>
+      </section>
+      <form @submit.prevent="saveVendorProfile" class="flex flex-col gap-gutter-lg">
         <label class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-md text-light-on-surface">Store Name</span>
-          <input type="text" value="Iklina Kitchen" class="w-full rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <input type="text" x-model="vendorProfileDraft.name" class="w-full rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         </label>
         <label class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-md text-light-on-surface">Location</span>
-          <input type="text" value="Central University Cafeteria" class="w-full rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <input type="text" x-model="vendorProfileDraft.location" class="w-full rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         </label>
         <label class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-md text-light-on-surface">Phone</span>
-          <input type="tel" value="+233 24 555 0101" class="w-full rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <input type="tel" x-model="vendorProfileDraft.phone" class="w-full rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         </label>
         <div class="flex items-center gap-gutter-sm pt-gutter-sm">
-          <input type="checkbox" x-model="vendorOpen" class="accent-light-primary">
+          <input type="checkbox" :checked="vendorOpen" @change="vendorOpen = $event.target.checked; saveVendorProfile()" class="accent-light-primary">
           <span class="font-body text-body-md text-light-on-surface">Open for orders</span>
         </div>
+        <p x-show="vendorProfileError" class="font-body text-body-sm text-light-error" x-text="vendorProfileError"></p>
+        <p x-show="vendorProfileMessage" class="font-body text-body-sm text-success" x-text="vendorProfileMessage"></p>
         <button type="submit" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary transition-colors">Save Changes</button>
       </form>
     </main>
   </div>
 
   <!-- ===== VENDOR: MENU MANAGER ===== -->
-  <div x-show="view === 'vendor-menu'" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
+  <div x-cloak x-show="view === 'vendor-menu'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
     <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <button @click="setView('customer-home')" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
-        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      <button @click="goBack" aria-label="Go back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="chevron-left" class="text-[20px]" aria-hidden="true"></i>
       </button>
       <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Menu Manager</h1>
-      <button @click="setView('customer-home')" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
-        <span class="material-symbols-outlined text-[20px]">add</span>
+      <button @click="openMenuForm()" aria-label="Add menu item" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="plus" class="text-[20px]" aria-hidden="true"></i>
       </button>
     </header>
 
     <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
+      <p x-show="menuFormMessage" class="font-body text-body-sm text-success" x-text="menuFormMessage"></p>
+      <form x-show="menuFormOpen" @submit.prevent="saveMenuItem" class="rounded-lg border border-light-outline-variant bg-light-surface-container p-gutter-md flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-sm text-light-on-surface" x-text="editingMenuItemId === null ? 'Add a menu item' : 'Edit menu item'"></h2>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface">Dish name</span>
+          <input x-model="menuItemDraft.name" maxlength="80" required class="rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface">Description</span>
+          <textarea x-model="menuItemDraft.desc" maxlength="240" rows="2" required class="rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface"></textarea>
+        </label>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface">Price (GHS)</span>
+            <input type="number" min="0.01" step="0.01" x-model.number="menuItemDraft.price" required class="rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface">Category</span>
+            <select x-model="menuItemDraft.category" class="rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface">
+              <option>Meals</option><option>Quick Meals</option><option>Snacks</option><option>Drinks</option>
+            </select>
+          </label>
+        </div>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface">Customization options</span>
+          <select x-model="menuItemDraft.template" class="rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface">
+            <option value="none">Quick add (no options)</option><option value="rice">Rice meal</option><option value="swallow">Swallow meal</option><option value="drink">Drink</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface">
+          <input type="checkbox" x-model="menuItemDraft.available" class="accent-light-primary"> Available to order
+        </label>
+        <p x-show="menuFormError" class="font-body text-body-sm text-light-error" x-text="menuFormError"></p>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" @click="closeMenuForm" class="rounded-full border border-light-outline-variant px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface">Cancel</button>
+          <button type="submit" class="rounded-full bg-light-primary px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-primary">Save item</button>
+        </div>
+      </form>
       <div class="flex flex-col gap-gutter-sm">
         <template x-for="item in vendorMenuItems" :key="item.id">
           <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-sm flex items-center gap-gutter-md">
             <div class="w-12 h-12 rounded-sm bg-light-surface-container flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[24px] text-light-on-surface-variant">fast_food</span>
+              <i data-lucide="utensils" class="text-[24px] text-light-on-surface-variant" aria-hidden="true"></i>
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex justify-between">
@@ -731,10 +1194,12 @@
                 <span class="font-mono text-mono-sm text-light-primary tabular-nums" x-text="formatMoney(item.price)"></span>
               </div>
               <p class="font-body text-body-sm text-light-on-surface-variant line-clamp-1 mt-gutter-xs" x-text="item.desc"></p>
+              <p class="mt-gutter-xs font-body text-body-xs text-light-on-surface-variant" x-text="`${item.category || 'Meals'} · ${item.template || 'Quick add'}`"></p>
             </div>
             <div class="flex items-center gap-gutter-xs">
-              <button @click="item.available = !item.available" :class="item.available ? 'bg-success text-light-on-error' : 'bg-light-surface-variant text-light-on-surface-variant'" class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold transition-colors" x-text="item.available ? 'âœ“' : 'â—‹'"></button>
-              <button @click="alert('Edit dish coming in Phase 2')" class="text-light-on-surface-variant hover:text-light-on-surface"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+              <button @click="toggleMenuItemAvailability(item)" :aria-label="item.available ? 'Mark unavailable' : 'Mark available'" :class="item.available ? 'bg-success text-light-on-error' : 'bg-light-surface-variant text-light-on-surface-variant'" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors" x-text="item.available ? 'On' : 'Off'"></button>
+              <button @click="openMenuForm(item)" :aria-label="`Edit ${item.name}`" class="text-light-on-surface-variant hover:text-light-on-surface"><i data-lucide="pencil" class="text-[20px]" aria-hidden="true"></i></button>
+              <button @click="deleteMenuItem(item.id)" :aria-label="`Delete ${item.name}`" class="text-light-error"><i data-lucide="trash-2" class="text-[20px]" aria-hidden="true"></i></button>
             </div>
           </div>
         </template>
@@ -743,24 +1208,24 @@
   </div>
 
   <!-- ===== VENDOR: LIVE KITCHEN QUEUE ===== -->
-  <div x-show="view === 'vendor-queue'" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
+  <div x-cloak x-show="view === 'vendor-queue'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
     <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <button @click="setView('customer-home')" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
-        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      <button @click="goBack" aria-label="Go back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="chevron-left" class="text-[20px]" aria-hidden="true"></i>
       </button>
-      <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Kitchen Queue</h1>
+      <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Orders</h1>
       <div class="w-9"></div>
     </header>
 
     <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
-      <div class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scrollbar-hide">
+      <div @scroll.passive="updateScrollFade($el)" class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scroll-fade">
         <template x-for="tab in ['New / Pending','In Kitchen','Out for Delivery','Completed / Cancelled']" :key="tab">
           <button @click="queueTab = tab" :class="queueTab === tab ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant'" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-sm whitespace-nowrap transition-colors" x-text="tab"></button>
         </template>
       </div>
 
       <div class="flex flex-col gap-gutter-sm">
-        <template x-for="o in vendorOrders" :key="o.code">
+        <template x-for="o in filteredVendorOrders" :key="o.code">
           <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-sm">
             <div class="flex justify-between items-start mb-gutter-xs">
               <div class="flex flex-col gap-gutter-xs">
@@ -773,26 +1238,36 @@
             </div>
             <div class="mt-gutter-sm border-t border-light-outline-variant pt-gutter-xs">
               <div class="flex justify-between items-center mb-gutter-xs">
-                <template x-for="it in o.items" :key="it.name">
-                  <span class="font-body text-body-sm text-light-on-surface" x-text="`${it.qty} Ã— ${it.name}`"></span>
+                <template x-for="(it, itemIndex) in o.items" :key="it.cartKey || it.id || itemIndex">
+                  <span class="font-body text-body-sm text-light-on-surface">
+                    <span x-text="`${it.qty} Ã— ${it.name}`"></span>
+                    <span x-show="it.addonsSummary" class="block font-body text-body-xs text-light-on-surface-variant" x-text="it.addonsSummary"></span>
+                  </span>
                 </template>
                 <span class="font-title text-title-md text-light-primary tabular-nums" x-text="formatMoney(o.total)"></span>
               </div>
-              <div class="flex gap-gutter-xs">
-                <button @click="advanceStatus(o)" :class="o.status === 'delivered' || o.status === 'cancelled' ? 'opacity-50 cursor-not-allowed' : ''" class="px-gutter-md py-gutter-xs rounded-lg border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors" x-text="nextStatus(o.status)" :disabled="o.status === 'delivered' || o.status === 'cancelled'"></button>
+              <p class="mb-gutter-sm font-body text-body-xs" :class="o.payment === 'successful' ? 'text-success' : 'text-light-error'" x-text="o.payment === 'successful' ? (o.paymentConfirmed ? 'Payment confirmed' : 'Payment received · needs confirmation') : 'Payment failed'"></p>
+              <div class="flex flex-wrap gap-gutter-xs">
+                <button x-show="o.status === 'pending' && o.payment === 'successful' && !o.paymentConfirmed" @click="confirmVendorPayment(o)" class="rounded-full bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary">Confirm payment</button>
+                <button x-show="o.status === 'pending' && o.paymentConfirmed && !o.accepted" @click="acceptVendorOrder(o)" class="rounded-full bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary">Accept order</button>
+                <button x-show="o.accepted && !['delivered','cancelled'].includes(o.status)" @click="advanceStatus(o)" class="rounded-full border border-light-outline-variant px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface" x-text="nextStatus(o.status)"></button>
               </div>
             </div>
           </div>
         </template>
       </div>
+      <div x-show="filteredVendorOrders.length === 0" class="rounded-lg border border-dashed border-light-outline-variant p-gutter-xl text-center">
+        <p class="font-title text-title-sm text-light-on-surface">No orders in this queue</p>
+        <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface-variant">New customer orders will appear here after successful payment.</p>
+      </div>
     </main>
   </div>
 
   <!-- ===== ADMIN: USERS & VENDORS ===== -->
-  <div x-show="view === 'admin-users'" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
+  <div x-cloak x-show="view === 'admin-users'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
     <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <button @click="setView('customer-home')" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
-        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      <button @click="goBack" aria-label="Go back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="chevron-left" class="text-[20px]" aria-hidden="true"></i>
       </button>
       <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Users &amp; Vendors</h1>
       <div class="w-9"></div>
@@ -800,7 +1275,7 @@
 
     <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
       <label class="flex items-center gap-gutter-sm w-full rounded-full bg-light-surface-container border border-light-outline-variant px-gutter-lg py-gutter-sm">
-        <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">search</span>
+        <i data-lucide="search" class="text-[20px] text-light-on-surface-variant" aria-hidden="true"></i>
         <input type="search" placeholder="Search users &amp; vendors..." class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
       </label>
 
@@ -822,10 +1297,10 @@
   </div>
 
   <!-- ===== ADMIN: ORDERS & PAYMENTS ===== -->
-  <div x-show="view === 'admin-orders'" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
+  <div x-cloak x-show="view === 'admin-orders'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col bg-light-surface">
     <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <button @click="setView('customer-home')" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
-        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      <button @click="goBack" aria-label="Go back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant">
+        <i data-lucide="chevron-left" class="text-[20px]" aria-hidden="true"></i>
       </button>
       <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Orders &amp; Payments</h1>
       <div class="w-9"></div>
@@ -856,12 +1331,34 @@
     </main>
   </div>
 
+  <div x-cloak x-show="showPaymentModal" x-transition.opacity class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-gutter-md sm:items-center" @click.self="cancelMockPayment" role="dialog" aria-modal="true" aria-labelledby="payment-dialog-title">
+    <section class="w-full max-w-[440px] rounded-xl bg-light-surface p-gutter-lg shadow-xl">
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div>
+          <h2 id="payment-dialog-title" class="font-headline text-headline-sm text-light-on-surface">Payment test</h2>
+          <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface-variant">This is a demo. No money will be moved.</p>
+        </div>
+        <button @click="cancelMockPayment" aria-label="Close payment dialog" class="text-light-on-surface-variant">
+          <i data-lucide="x" class="text-[20px]" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="mt-gutter-md flex items-center justify-between rounded-lg bg-light-surface-container p-gutter-md">
+        <span class="font-body text-body-sm text-light-on-surface-variant">Order total</span>
+        <span class="font-title text-title-md text-light-primary tabular-nums" x-text="formatMoney(pendingPaymentOrder?.total || 0)"></span>
+      </div>
+      <div class="mt-gutter-md flex flex-col gap-gutter-sm">
+        <button @click="completeMockPayment('success')" class="w-full rounded-full bg-light-primary px-gutter-lg py-gutter-md font-label text-label-md text-light-on-primary">Simulate successful payment</button>
+        <button @click="completeMockPayment('failure')" class="w-full rounded-full border border-light-outline-variant px-gutter-lg py-gutter-md font-label text-label-md text-light-error">Simulate failed payment</button>
+      </div>
+    </section>
+  </div>
+
   <div x-show="loading" class="fixed inset-0 z-50 bg-light-surface bg-opacity-90 flex flex-col items-center justify-center">
     <div class="w-8 h-8 rounded-full border-4 border-light-primary border-t-light-on-primary animate-spin"></div>
     <p class="mt-gutter-md font-body text-body-md text-light-on-surface">Processing...</p>
   </div>
 
-  <script src="js/app.js" defer></script>
+  <script src="/js/app.js" defer></script>
 
 </body>
 </html>

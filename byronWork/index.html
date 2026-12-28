@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delta Chops</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="js/app.js"></script>
+  <style>[x-cloak] { display: none !important; }</style>
+</head>
+<body class="bg-gray-100 flex justify-center min-h-screen">
+  <div
+    x-data="deltaChopsApp()"
+    class="w-full max-w-md min-h-screen flex flex-col shadow-lg relative transition-colors duration-300"
+    :class="darkMode ? 'bg-[#111827] text-gray-100' : 'bg-white text-[#0F2E1A]'"
+  >
+
+    <!-- HEADER -->
+    <header
+      x-show="!(mode === 'vendor' && vendorAuthScreen) && !(mode === 'customer' && customerAuthScreen)"
+      class="flex items-center justify-between px-4 py-4 border-b sticky top-0 z-20 transition-colors duration-300"
+      :class="darkMode ? 'bg-[#111827] border-gray-800' : 'bg-white border-gray-100'"
+    >
+      <h1
+        class="text-xl font-extrabold uppercase tracking-tight"
+        :class="darkMode ? 'text-white' : 'text-[#0F2E1A]'"
+        x-text="customizingDish ? 'Customize Order' : (mode === 'customer' && activeTab === 'orders' ? 'MY ORDERS' : activeTab)"
+      ></h1>
+
+      <div class="flex items-center gap-3 relative">
+        <div class="relative">
+          <button
+            type="button"
+            @click="showAccountMenu = !showAccountMenu"
+            class="px-3.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1.5"
+            :class="mode === 'customer' ? 'bg-[#0F2E1A] text-white' : 'bg-[#F5E8C7] text-[#0F2E1A]'"
+          >
+            <span x-text="mode === 'customer' ? 'Customer' : 'Vendor'"></span>
+            <svg class="w-3 h-3 transition-transform" :class="showAccountMenu ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Vertical Account Pop-up Menu -->
+          <div
+            x-show="showAccountMenu"
+            x-cloak
+            @click.outside="showAccountMenu = false"
+            class="absolute right-0 mt-2 w-60 rounded-2xl shadow-xl border py-2 z-50 transition-colors duration-300"
+            :class="darkMode ? 'bg-[#1F2937] text-gray-100 border-gray-700' : 'bg-[#FAF8F2] text-[#0F2E1A] border-[#E6E1D3]'"
+          >
+            <button
+              type="button"
+              @click="openSettingsModal()"
+              class="w-full px-4 py-2.5 flex items-center gap-3 text-sm font-semibold transition"
+              :class="darkMode ? 'hover:bg-gray-700' : 'hover:bg-[#EFECE3]'"
+            >
+              <span>Settings</span>
+            </button>
+            <button
+              type="button"
+              @click="cycleLanguage()"
+              class="w-full px-4 py-2.5 flex items-center justify-between text-sm font-semibold transition"
+              :class="darkMode ? 'hover:bg-gray-700' : 'hover:bg-[#EFECE3]'"
+            >
+              <span>Language</span>
+              <span class="text-xs font-extrabold" x-text="language"></span>
+            </button>
+            <div class="w-full px-4 py-2.5 flex items-center justify-between text-sm font-semibold">
+              <span>Dark mode</span>
+              <button
+                type="button"
+                @click="toggleDarkMode()"
+                class="relative w-12 h-6 rounded-full transition-colors duration-300"
+                :class="darkMode ? 'bg-emerald-500' : 'bg-[#DDD8C8]'"
+              >
+                <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300" :class="darkMode ? 'translate-x-6' : 'translate-x-0'"></span>
+              </button>
+            </div>
+            <button
+              type="button"
+              @click="mode === 'customer' ? openVendorOnboarding('signup') : toggleMode()"
+              class="w-full px-4 py-2.5 flex items-center gap-3 text-sm font-semibold transition"
+              :class="darkMode ? 'hover:bg-gray-700' : 'hover:bg-[#EFECE3]'"
+            >
+              <span x-text="mode === 'customer' ? 'Vendor' : 'Customer'"></span>
+            </button>
+            <div class="my-1 border-t" :class="darkMode ? 'border-gray-700' : 'border-[#E6E1D3]'"></div>
+            <button
+              type="button"
+              @click="signOut()"
+              class="w-full px-4 py-2.5 flex items-center gap-3 text-sm font-semibold transition"
+              :class="darkMode ? 'text-red-400 hover:bg-gray-700' : 'text-[#DC2626] hover:bg-[#EFECE3]'"
+            >
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          x-show="mode === 'customer'"
+          @click="activeTab = 'messages'; selectedChatShopId = null; customizingDish = null; showAccountMenu = false"
+          class="relative hover:opacity-75 transition flex items-center justify-center"
+          :class="darkMode ? 'text-white' : 'text-[#0F2E1A]'"
+          aria-label="Messages"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-8 8-2.5-2.5A2 2 0 0 1 2 16V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-4 4Z" />
+          </svg>
+          <span x-show="totalUnreadMessages > 0" class="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-emerald-600 text-white text-[9px] font-bold flex items-center justify-center" x-text="totalUnreadMessages"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-4 space-y-4" :class="mode === 'customer' && !customerAuthScreen && cart.length > 0 ? 'pb-40' : 'pb-24'">
+
+      <!-- CUSTOMER: SIGN UP / SIGN IN -->
+      <template x-if="mode === 'customer' && customerAuthScreen">
+        <div class="space-y-5 py-4">
+          <div class="text-center space-y-1.5">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#0F2E1A] text-[#F5E8C7] text-2xl font-black shadow-sm">
+              DC
+            </div>
+            <h2 class="text-2xl font-black tracking-tight" x-text="customerAuthMode === 'signup' ? 'Create Account' : 'Welcome Back'"></h2>
+            <p class="text-xs text-gray-500" x-text="customerAuthMode === 'signup' ? 'Order campus meals faster with Delta Chops.' : 'Sign in to continue ordering.'"></p>
+          </div>
+
+          <div x-show="customerAuthNotice" class="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold" x-text="customerAuthNotice"></div>
+
+          <form @submit.prevent="submitCustomerAuth()" class="space-y-3">
+            <template x-if="customerAuthMode === 'signup'">
+              <div class="space-y-3">
+                <div class="space-y-1">
+                  <label class="block text-xs font-bold">Full Name</label>
+                  <input
+                    type="text"
+                    x-model="customerAuth.fullName"
+                    placeholder="e.g. Byron Obu-Simpson"
+                    class="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none border"
+                    :class="darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-[#EEF4EE] border-[#DCE8DD] text-[#0F2E1A]'"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block text-xs font-bold">Phone Number</label>
+                  <div class="flex gap-2">
+                    <select
+                      x-model="customerAuth.phonePrefix"
+                      class="rounded-xl px-2.5 py-2.5 text-sm font-bold outline-none border shrink-0"
+                      :class="darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-[#EEF4EE] border-[#DCE8DD] text-[#0F2E1A]'"
+                    >
+                      <option value="+233">+233</option>
+                      <option value="+234">+234</option>
+                      <option value="+44">+44</option>
+                    </select>
+                    <input
+                      type="tel"
+                      x-model="customerAuth.phone"
+                      placeholder="55 123 4567"
+                      class="flex-1 rounded-xl px-3.5 py-2.5 text-sm outline-none border"
+                      :class="darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-[#EEF4EE] border-[#DCE8DD] text-[#0F2E1A]'"
+                    />
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block text-xs font-bold">Hostel / Default Location (Optional)</label>
+                  <input
+                    type="text"
+                    x-model="customerAuth.hostel"
+                    placeholder="e.g. Pentagon Hall Block B"
+                    class="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none border"
+                    :class="darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-[#EEF4EE] border-[#DCE8DD] text-[#0F2E1A]'"
+                  />
+                </div>
+              </div>
+            </template>
+
+            <div class="space-y-1">
+              <label class="block text-xs font-bold">Email</label>
+              <input
+                type="email"
+                x-model="customerAuth.email"
+                placeholder="you@central.edu.gh"
+                class="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none border"
+                :class="darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-[#EEF4EE] border-[#DCE8DD] text-[#0F2E1A]'"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="block text-xs font-bold">Password</label>
+              <input
+                type="password"
+                x-model="customerAuth.password"
+                placeholder="••••••••"
+                class="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none border"
+                :class="darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-[#EEF4EE] border-[#DCE8DD] text-[#0F2E1A]'"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3.5 rounded-2xl bg-[#0F2E1A] text-white text-sm font-extrabold tracking-wide shadow-sm mt-2"
+              x-text="customerAuthMode === 'signup' ? 'CREATE ACCOUNT' : 'SIGN IN'"
+            ></button>
+          </form>
+
+          <div class="text-center space-y-2 pt-1">
+            <button
+              type="button"
+              @click="customerAuthMode = customerAuthMode === 'signup' ? 'signin' : 'signup'; customerAuthNotice = ''"
+              class="text-xs font-bold underline"
+            >
+              <span x-text="customerAuthMode === 'signup' ? 'Already have an account? Sign in' : 'New here? Create an account'"></span>
+            </button>
+            <div>
+              <button
+                type="button"
+                @click="openVendorOnboarding('signup')"
+                class="text-[11px] font-semibold text-[#4E855B] hover:underline"
+              >
+                Are you a vendor? Switch to Vendor Sign Up
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- CUSTOMER: TEMPLATE-DRIVEN CUSTOMIZE ORDER VIEW -->
+      <template x-if="mode === 'customer' && !customerAuthScreen && customizingDish">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" @click="closeDishBuilder()" class="text-xs font-bold text-[#0F2E1A] px-3 py-1.5 rounded-full bg-[#EEF4EE]">&larr; Back to Menu</button>
+            <span class="text-xs font-bold text-gray-500" x-text="getTemplateLabel(dishBuilder.template)"></span>
+          </div>
+
+          <div class="rounded-3xl overflow-hidden border border-[#DCE8DD] bg-[#F4ECE1]">
+            <div class="h-36 flex flex-col items-center justify-center bg-gradient-to-br from-[#F7E8D0] to-[#E6D1B1] px-4 text-center">
+              <span class="text-4xl mb-1" x-text="dishBuilder.template === 'drink' ? '🧋' : (dishBuilder.template === 'swallow' ? '🍲' : '🍛')"></span>
+              <span class="text-sm font-black uppercase tracking-wide text-[#0F2E1A]" x-text="dishBuilder.name"></span>
+              <span class="text-[11px] text-[#1F402A] mt-0.5" x-text="dishBuilder.desc"></span>
+            </div>
+          </div>
+
+          <!-- TEMPLATE: RICE MEAL -->
+          <template x-if="dishBuilder.template === 'rice'">
+            <div class="space-y-3">
+              <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-[#C8D8C9]'">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#EEF4EE] flex items-center justify-center text-lg">🥣</div>
+                  <div>
+                    <div class="font-bold text-sm">Cup of Rice</div>
+                    <div class="text-xs text-gray-500">Small bowl of rice</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-extrabold" x-text="formatPrice(ricePrices.cup)"></div>
+                  <div class="flex items-center gap-2 mt-1">
+                    <button type="button" @click="adjustBuilderQty('cups', -1)" class="w-6 h-6 rounded-lg bg-[#EEF4EE] text-[#0F2E1A] font-bold text-xs">&minus;</button>
+                    <span class="text-xs font-extrabold w-4 text-center" x-text="dishBuilder.cups"></span>
+                    <button type="button" @click="adjustBuilderQty('cups', 1)" class="w-6 h-6 rounded-lg bg-[#0F2E1A] text-white font-bold text-xs">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-[#C8D8C9]'">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#EEF4EE] flex items-center justify-center text-lg">🍗</div>
+                  <div>
+                    <div class="font-bold text-sm">Chicken</div>
+                    <div class="text-xs text-gray-500">Fried chicken</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-extrabold" x-text="formatPrice(ricePrices.chicken)"></div>
+                  <div class="flex items-center gap-2 mt-1">
+                    <button type="button" @click="adjustBuilderQty('chicken', -1)" class="w-6 h-6 rounded-lg bg-[#EEF4EE] text-[#0F2E1A] font-bold text-xs">&minus;</button>
+                    <span class="text-xs font-extrabold w-4 text-center" x-text="dishBuilder.chicken"></span>
+                    <button type="button" @click="adjustBuilderQty('chicken', 1)" class="w-6 h-6 rounded-lg bg-[#0F2E1A] text-white font-bold text-xs">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-[#C8D8C9]'">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#EEF4EE] flex items-center justify-center text-lg">🐟</div>
+                  <div>
+                    <div class="font-bold text-sm">Fish</div>
+                    <div class="text-xs text-gray-500">Grilled / fried fish</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-extrabold" x-text="formatPrice(ricePrices.fish)"></div>
+                  <div class="flex items-center gap-2 mt-1">
+                    <button type="button" @click="adjustBuilderQty('fish', -1)" class="w-6 h-6 rounded-lg bg-[#EEF4EE] text-[#0F2E1A] font-bold text-xs">&minus;</button>
+                    <span class="text-xs font-extrabold w-4 text-center" x-text="dishBuilder.fish"></span>
+                    <button type="button" @click="adjustBuilderQty('fish', 1)" class="w-6 h-6 rounded-lg bg-[#0F2E1A] text-white font-bold text-xs">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-[#C8D8C9]'">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#EEF4EE] flex items-center justify-center text-lg">🥚</div>
+                  <div>
+                    <div class="font-bold text-sm">Eggs</div>
+                    <div class="text-xs text-gray-500">Boiled eggs</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-extrabold" x-text="formatPrice(ricePrices.eggs)"></div>
+                  <div class="flex items-center gap-2 mt-1">
+                    <button type="button" @click="adjustBuilderQty('eggs', -1)" class="w-6 h-6 rounded-lg bg-[#EEF4EE] text-[#0F2E1A] font-bold text-xs">&minus;</button>
+                    <span class="text-xs font-extrabold w-4 text-center" x-text="dishBuilder.eggs"></span>
+                    <button type="button" @click="adjustBuilderQty('eggs', 1)" class="w-6 h-6 rounded-lg bg-[#0F2E1A] text-white font-bold text-xs">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 pt-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold">Sauce / Stew (pick only one)</span>
+                  <span x-show="dishBuilder.sauce" class="text-[11px] font-bold text-[#4E855B]" x-text="'Selected: ' + dishBuilder.sauce"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <template x-for="sauce in riceSauces" :key="sauce.name">
+                    <button
+                      type="button"
+                      @click="selectExclusiveSauce(sauce.name)"
+                      class="py-2.5 px-2 rounded-2xl border text-center transition flex flex-col items-center gap-0.5"
+                      :class="dishBuilder.sauce === sauce.name ? 'bg-[#0F2E1A] text-white border-[#0F2E1A]' : (darkMode ? 'bg-gray-800 text-gray-200 border-gray-700' : 'bg-white text-[#0F2E1A] border-[#C8D8C9]')"
+                    >
+                      <span class="text-xs font-extrabold" x-text="sauce.name"></span>
+                      <span class="text-[10px] opacity-80" x-text="'+GHS ' + sauce.price"></span>
+                    </button>
+                  </template>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold">Extra Sides (pick one or more)</span>
+                  <span class="text-[11px] text-gray-500">Can combine</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <template x-for="side in riceSides" :key="side.name">
+                    <button
+                      type="button"
+                      @click="toggleExtraSide(side.name)"
+                      class="py-2.5 px-3 rounded-2xl border flex items-center justify-between transition"
+                      :class="dishBuilder.sides.includes(side.name) ? 'bg-[#F5E8C7] text-[#0F2E1A] border-[#0F2E1A] font-extrabold' : (darkMode ? 'bg-gray-800 text-gray-200 border-gray-700' : 'bg-white text-[#0F2E1A] border-[#C8D8C9]')"
+                    >
+                      <span class="text-xs font-bold" x-text="side.name"></span>
+                      <span class="text-[11px] font-extrabold" x-text="'+GHS ' + side.price"></span>
+                    </button>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- TEMPLATE: BANKU / SWALLOW -->
+          <template x-if="dishBuilder.template === 'swallow'">
+            <div class="space-y-3">
+              <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-[#C8D8C9]'">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#EEF4EE] flex items-center justify-center text-lg">⚪</div>
+                  <div>
+                    <div class="font-bold text-sm">Balls of Banku</div>
+                    <div class="text-xs text-gray-500">Hot &amp; fresh swallow</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-extrabold" x-text="formatPrice(swallowPrices.ball)"></div>
+                  <div class="flex items-center gap-2 mt-1">
+                    <button type="button" @click="adjustBuilderQty('balls', -1)" class="w-6 h-6 rounded-lg bg-[#EEF4EE] text-[#0F2E1A] font-bold text-xs">&minus;</button>
+                    <span class="text-xs font-extrabold w-4 text-center" x-text="dishBuilder.balls"></span>
+                    <button type="button" @click="adjustBuilderQty('balls', 1)" class="w-6 h-6 rounded-lg bg-[#0F2E1A] text-white font-bold text-xs">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-[#C8D8C9]'">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#EEF4EE] flex items-center justify-center text-lg">🐟</div>
+                  <div>
+                    <div class="font-bold text-sm">Fish</div>
+                    <div class="text-xs text-gray-500">Tilapia / grilled fish</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-extrabold" x-text="formatPrice(swallowPrices.fish)"></div>
+                  <div class="flex items-center gap-2 mt-1">
+                    <button type="button" @click="adjustBuilderQty('fish', -1)" class="w-6 h-6 rounded-lg bg-[#EEF4EE] text-[#0F2E1A] font-bold text-xs">&minus;</button>
+                    <span class="text-xs font-extrabold w-4 text-center" x-text="dishBuilder.fish"></span>
+                    <button type="button" @click="adjustBuilderQty('fish', 1)" class="w-6 h-6 rounded-lg bg-[#0F2E1A] text-white font-bold text-xs">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-[#C8D8C9]'">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#EEF4EE] flex items-center justify-center text-lg">🥩</div>
+                  <div>
+                    <div class="font-bold text-sm">Meat / Chicken</div>
+                    <div class="text-xs text-gray-500">Extra protein piece</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-extrabold" x-text="formatPrice(swallowPrices.meat)"></div>
+                  <div class="flex items-center gap-2 mt-1">
+                    <button type="button" @click="adjustBuilderQty('meat', -1)" class="w-6 h-6 rounded-lg bg-[#EEF4EE] text-[#0F2E1A] font-bold text-xs">&minus;</button>
+                    <span class="text-xs font-extrabold w-4 text-center" x-text="dishBuilder.meat"></span>
+                    <button type="button" @click="adjustBuilderQty('meat', 1)" class="w-6 h-6 rounded-lg bg-[#0F2E1A] text-white font-bold text-xs">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 pt-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold">Soup / Sauce (pick only one)</span>
+                  <span x-show="dishBuilder.sauce" class="text-[11px] font-bold text-[#4E855B]" x-text="'Selected: ' + dishBuilder.sauce"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <template x-for="soup in swallowSoups" :key="soup.name">
+                    <button
+                      type="button"
+                      @click="selectExclusiveSauce(soup.name)"
+                      class="py-2.5 px-2 rounded-2xl border text-center transition flex flex-col items-center gap-0.5"
+                      :class="dishBuilder.sauce === soup.name ? 'bg-[#0F2E1A] text-white border-[#0F2E1A]' : (darkMode ? 'bg-gray-800 text-gray-200 border-gray-700' : 'bg-white text-[#0F2E1A] border-[#C8D8C9]')"
+                    >
+                      <span class="text-xs font-extrabold" x-text="soup.name"></span>
+                      <span class="text-[10px] opacity-80" x-text="'+GHS ' + soup.price"></span>
+                    </button>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- TEMPLATE: DRINK FLAVORS (BOBA / MILK TEA) -->
+          <template x-if="dishBuilder.template === 'drink'">
+            <div class="space-y-3">
+              <div class="space-y-1.5">
+                <span class="text-xs font-extrabold">Choose Flavor / Color</span>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <template x-for="flv in drinkFlavors" :key="flv">
+                    <button
+                      type="button"
+                      @click="dishBuilder.flavor = flv"
+                      class="py-3 px-3 rounded-2xl border text-xs font-extrabold transition"
+                      :class="dishBuilder.flavor === flv ? 'bg-[#0F2E1A] text-white border-[#0F2E1A]' : (darkMode ? 'bg-gray-800 text-gray-200 border-gray-700' : 'bg-white text-[#0F2E1A] border-[#C8D8C9]')"
+                      x-text="flv"
+                    ></button>
+                  </template>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border space-y-2.5" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-[#C8D8C9]'">
+                <label class="flex items-center justify-between text-xs font-bold cursor-pointer">
+                  <span>Extra Pearls (+GHS 5.00)</span>
+                  <input type="checkbox" x-model="dishBuilder.extraPearls" class="w-4 h-4 accent-[#0F2E1A]" />
+                </label>
+                <label class="flex items-center justify-between text-xs font-bold cursor-pointer">
+                  <span>No Ice</span>
+                  <input type="checkbox" x-model="dishBuilder.noIce" class="w-4 h-4 accent-[#0F2E1A]" />
+                </label>
+              </div>
+            </div>
+          </template>
+
+          <button
+            type="button"
+            @click="addBuiltDishToCartAndCheckout()"
+            class="w-full py-3.5 rounded-2xl bg-[#0F2E1A] text-white text-sm font-extrabold flex items-center justify-between px-5 shadow-md"
+          >
+            <span>Go to Checkout</span>
+            <span x-text="formatPrice(builderTotal)"></span>
+          </button>
+        </div>
+      </template>
+
+      <!-- CUSTOMER: HOME -->
+      <template x-if="mode === 'customer' && !customerAuthScreen && !customizingDish && activeTab === 'home'">
+        <div class="space-y-5">
+          <input type="text" x-model="searchQuery" placeholder="Search for spots...." class="w-full rounded-full px-4 py-2.5 text-sm outline-none border" :class="darkMode ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-400' : 'bg-[#EEF4EE] border-[#dce6dc] text-[#0F2E1A]'" />
+
+          <div class="space-y-2.5">
+            <h2 class="text-sm font-extrabold border-b pb-1.5" :class="darkMode ? 'text-white border-gray-800' : 'text-[#0F2E1A] border-gray-100'">Categories</h2>
+            <div class="grid grid-cols-3 gap-2">
+              <template x-for="category in categories" :key="category">
+                <button type="button" @click="selectedCategory = category" class="py-2 px-2 rounded-full text-xs font-semibold transition text-center" :class="selectedCategory === category ? 'bg-[#0F2E1A] text-white' : (darkMode ? 'bg-gray-800 text-gray-200' : 'bg-[#EEF4EE] text-[#1F402A]')" x-text="category"></button>
+              </template>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between border-t pt-3" :class="darkMode ? 'border-gray-800' : 'border-gray-100'">
+              <h2 class="text-sm font-extrabold">Favorites</h2>
+              <button type="button" @click="activeTab = 'shops'; selectedShopId = null" class="text-sm font-bold">&rsaquo;</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <template x-for="spot in filteredPopularSpots" :key="spot.id">
+                <button type="button" @click="openSpot(spot)" class="text-left rounded-2xl border overflow-hidden shadow-sm" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'">
+                  <div class="h-24 bg-[#F7ECE3] flex items-center justify-center text-xs font-extrabold text-[#0F2E1A] px-2 text-center" x-text="spot.name"></div>
+                  <div class="p-2.5">
+                    <div class="font-extrabold text-xs" x-text="spot.name"></div>
+                    <div class="text-[11px] text-gray-500 mt-0.5 line-clamp-2" x-text="spot.description"></div>
+                  </div>
+                </button>
+              </template>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between border-t pt-3" :class="darkMode ? 'border-gray-800' : 'border-gray-100'">
+              <h2 class="text-sm font-extrabold">All spots</h2>
+              <button type="button" @click="activeTab = 'shops'; selectedShopId = null" class="text-[11px] font-semibold px-2.5 py-1 rounded-full underline" :class="darkMode ? 'bg-gray-800 text-green-400' : 'bg-[#EEF4EE] text-[#1F402A]'">View more</button>
+            </div>
+            <div class="space-y-2">
+              <template x-for="shop in shops" :key="shop.id">
+                <button type="button" @click="openShop(shop.id)" class="w-full text-left p-3 rounded-2xl border flex items-center justify-between gap-3" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-[#EEF4EE] flex items-center justify-center font-extrabold text-[10px] text-[#0F2E1A] shrink-0 text-center px-1" x-text="shop.name.split(' ')[0]"></div>
+                    <div class="min-w-0">
+                      <div class="font-extrabold text-sm truncate" x-text="shop.name"></div>
+                      <div class="text-xs text-gray-500 truncate" x-text="shop.location"></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span x-show="shop.isOpen === false" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700">CLOSED</span>
+                    <span x-show="shop.isNew" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#F5E8C7] text-[#0F2E1A]">NEW</span>
+                  </div>
+                </button>
+              </template>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- CUSTOMER: SHOPS DIRECTORY -->
+      <template x-if="mode === 'customer' && !customerAuthScreen && !customizingDish && activeTab === 'shops' && !activeShop">
+        <div class="space-y-4">
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            <template x-for="cat in shopCategories" :key="cat">
+              <button type="button" @click="shopCategory = cat" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0" :class="shopCategory === cat ? 'bg-[#0F2E1A] text-white' : (darkMode ? 'bg-gray-800 text-gray-200' : 'bg-[#EEF4EE] text-[#1F402A]')" x-text="cat"></button>
+            </template>
+          </div>
+
+          <div x-show="newShops.length > 0 && shopCategory !== 'New'" class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-extrabold uppercase tracking-wide text-[#4E855B]">New Shops</h2>
+              <button type="button" @click="shopCategory = 'New'" class="text-[11px] font-bold underline">See all</button>
+            </div>
+            <div class="flex gap-2.5 overflow-x-auto pb-1">
+              <template x-for="shop in newShops" :key="'new-' + shop.id">
+                <div class="shrink-0 w-44 p-3 rounded-2xl border space-y-1.5" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#FAF8F2] border-[#E6E1D3]'">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <button type="button" @click="openShop(shop.id)" class="font-extrabold text-xs truncate text-left" x-text="shop.name"></button>
+                    <button
+                      type="button"
+                      @click.stop="toggleShopLike(shop.id)"
+                      class="text-sm leading-none shrink-0 transition"
+                      :class="isShopLiked(shop.id) ? 'text-red-500' : 'text-gray-400'"
+                      :aria-label="isShopLiked(shop.id) ? 'Unlike ' + shop.name : 'Like ' + shop.name"
+                      x-text="isShopLiked(shop.id) ? '♥' : '♡'"
+                    ></button>
+                  </div>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] text-gray-500 truncate" x-text="shop.location"></span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-[#F5E8C7] text-[#0F2E1A]">NEW</span>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#0F2E1A] text-white p-4 flex items-center justify-between gap-3 shadow-sm">
+            <div class="space-y-1.5">
+              <div class="font-extrabold text-sm leading-snug">Become Our Own Family</div>
+              <p class="text-[11px] text-green-100 leading-relaxed">Start selling your food on Delta Chops and reach campus customers.</p>
+              <button type="button" @click="openVendorOnboarding('signup')" class="mt-1 px-3.5 py-1.5 rounded-lg bg-[#F5E8C7] text-[#0F2E1A] text-xs font-extrabold">Get Started</button>
+            </div>
+            <div class="w-16 h-16 rounded-2xl bg-[#1F402A] border border-green-700/60 flex flex-col items-center justify-center shrink-0 text-center px-1">
+              <span class="text-lg leading-none">🛍️</span>
+              <span class="text-[9px] font-extrabold text-[#F5E8C7] mt-1 uppercase tracking-wide">Vendor</span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <template x-for="shop in filteredShops" :key="shop.id">
+              <div
+                class="w-full p-3 rounded-2xl border flex items-center justify-between gap-3"
+                :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'"
+              >
+                <button type="button" @click="openShop(shop.id)" class="flex-1 text-left min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-sm truncate" x-text="shop.name"></span>
+                    <span x-show="shop.isOpen === false" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-red-100 text-red-700 shrink-0">CLOSED</span>
+                    <span x-show="shop.isNew" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-[#F5E8C7] text-[#0F2E1A] shrink-0">NEW</span>
+                  </div>
+                  <div class="text-xs text-gray-500 truncate" x-text="shop.location"></div>
+                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    @click.stop="toggleShopLike(shop.id)"
+                    class="w-9 h-9 rounded-full border flex items-center justify-center text-base transition"
+                    :class="isShopLiked(shop.id)
+                      ? 'border-red-200 bg-red-50 text-red-600'
+                      : (darkMode ? 'border-gray-700 bg-gray-900 text-gray-400' : 'border-gray-200 bg-[#FAF8F2] text-gray-400')"
+                    :aria-label="isShopLiked(shop.id) ? 'Unlike ' + shop.name : 'Like ' + shop.name"
+                    x-text="isShopLiked(shop.id) ? '♥' : '♡'"
+                  ></button>
+                  <button type="button" @click="openShop(shop.id)" class="text-xs font-bold px-1">&rsaquo;</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <!-- CUSTOMER: SHOP MENU -->
+      <template x-if="mode === 'customer' && !customerAuthScreen && !customizingDish && activeTab === 'shops' && activeShop">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" @click="selectedShopId = null" class="text-xs font-bold text-[#0F2E1A] px-3 py-1.5 rounded-full bg-[#EEF4EE]">&larr; Back to Shops</button>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                @click="toggleShopLike(activeShop.id)"
+                class="px-3 py-1.5 rounded-full text-xs font-bold border transition"
+                :class="isShopLiked(activeShop.id) ? 'bg-red-50 border-red-200 text-red-600' : 'bg-white border-gray-200 text-gray-600'"
+                x-text="(isShopLiked(activeShop.id) ? '♥ Liked' : '♡ Like')"
+              ></button>
+              <button type="button" @click="openShopChat(activeShop.id)" class="text-xs font-bold text-[#0F2E1A] px-3 py-1.5 rounded-full bg-[#F5E8C7]">Messages</button>
+            </div>
+          </div>
+
+          <div x-show="checkoutNotice" class="p-3 rounded-xl bg-green-100 text-[#0F2E1A] text-xs font-bold flex items-center justify-between">
+            <span x-text="checkoutNotice"></span>
+            <button type="button" @click="openCheckoutModal()" class="underline ml-2">Checkout</button>
+          </div>
+
+          <div class="p-4 rounded-2xl" :class="darkMode ? 'bg-gray-800' : 'bg-[#EEF4EE]'">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-lg font-extrabold" x-text="activeShop.name"></h2>
+              <span x-show="activeShop.isOpen === false" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700">CLOSED</span>
+              <span x-show="activeShop.isNew" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#F5E8C7] text-[#0F2E1A]">NEW</span>
+            </div>
+            <p class="text-xs text-gray-500" x-text="activeShop.isOpen === false ? 'This kitchen is currently closed and not accepting new orders.' : 'Tap meals & drinks to customize, or add snacks straight to your cart.'"></p>
+          </div>
+
+          <template x-if="getShopMenu(activeShop).length === 0">
+            <div class="p-4 rounded-2xl text-xs text-center" :class="darkMode ? 'bg-gray-800 text-gray-400' : 'bg-[#EEF4EE] text-gray-500'">No dishes added to this shop yet.</div>
+          </template>
+
+          <div class="space-y-3">
+            <template x-for="dish in getShopMenu(activeShop)" :key="dish.id">
+              <button
+                type="button"
+                :disabled="dish.available === false || activeShop.isOpen === false"
+                @click="handleDishClick(dish, activeShop.id)"
+                class="w-full text-left p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition"
+                :class="(dish.available === false || activeShop.isOpen === false)
+                  ? (darkMode ? 'bg-gray-900/80 border-red-900/70 opacity-85 cursor-not-allowed' : 'bg-gray-50 border-gray-200 opacity-75 cursor-not-allowed')
+                  : (darkMode ? 'bg-gray-800 border-gray-700 hover:border-green-500' : 'bg-white border-gray-200 hover:border-[#0F2E1A]')"
+              >
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-sm" x-text="dish.name"></span>
+                    <span x-show="dish.available === false" class="px-2 py-0.5 rounded-full text-[10px] font-bold" :class="darkMode ? 'bg-red-950 text-red-300 border border-red-800' : 'bg-red-100 text-red-700'">SOLD OUT</span>
+                  </div>
+                  <div class="text-xs text-gray-500" x-text="dish.desc"></div>
+                  <div class="text-xs font-bold mt-1" :class="darkMode ? 'text-green-400' : 'text-[#0F2E1A]'" x-text="(dish.template === 'none' ? '' : 'From ') + formatPrice(dish.price)"></div>
+                </div>
+                <span
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0"
+                  :class="(dish.available === false || activeShop.isOpen === false) ? 'bg-gray-300 text-gray-600' : (dish.template === 'none' ? 'bg-[#F5E8C7] text-[#0F2E1A]' : 'bg-[#0F2E1A] text-white')"
+                  x-text="activeShop.isOpen === false ? 'Closed' : (dish.available === false ? 'Unavailable' : (dish.template === 'none' ? '+ Add' : 'Customize'))"
+                ></span>
+              </button>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <!-- CUSTOMER: MY ORDERS (3-Tab Clean Layout) -->
+      <template x-if="mode === 'customer' && !customerAuthScreen && !customizingDish && activeTab === 'orders'">
+        <div class="space-y-4">
+          <div x-show="checkoutNotice" class="p-3 rounded-xl bg-emerald-100 text-[#0F2E1A] text-xs font-bold flex items-center justify-between gap-2">
+            <span x-text="checkoutNotice"></span>
+            <button type="button" @click="checkoutNotice = ''">✕</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl" :class="darkMode ? 'bg-gray-800' : 'bg-[#EEF4EE]'">
+            <button type="button" @click="customerOrderFilter = 'ALL'" class="py-2 rounded-xl text-xs font-extrabold transition" :class="customerOrderFilter === 'ALL' ? 'bg-[#0F2E1A] text-white shadow-sm' : (darkMode ? 'text-gray-300' : 'text-[#1F402A]')">All Orders</button>
+            <button type="button" @click="customerOrderFilter = 'IN_PROGRESS'" class="py-2 rounded-xl text-xs font-extrabold transition" :class="customerOrderFilter === 'IN_PROGRESS' ? 'bg-[#0F2E1A] text-white shadow-sm' : (darkMode ? 'text-gray-300' : 'text-[#1F402A]')">In Progress</button>
+            <button type="button" @click="customerOrderFilter = 'COMPLETED'" class="py-2 rounded-xl text-xs font-extrabold transition" :class="customerOrderFilter === 'COMPLETED' ? 'bg-[#0F2E1A] text-white shadow-sm' : (darkMode ? 'text-gray-300' : 'text-[#1F402A]')">Completed</button>
+          </div>
+
+          <template x-if="filteredCustomerOrders.length === 0">
+            <div class="p-8 rounded-2xl border text-center space-y-2" :class="darkMode ? 'bg-gray-800 border-gray-700 text-gray-300' : 'bg-[#FAF8F2] border-[#E6E1D3] text-gray-500'">
+              <div class="text-sm font-extrabold">No orders here yet</div>
+              <div class="text-xs">Orders matching this tab will appear here.</div>
+            </div>
+          </template>
+
+          <div class="space-y-3">
+            <template x-for="order in filteredCustomerOrders" :key="order.id">
+              <div class="p-4 rounded-2xl border shadow-sm space-y-3" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold" :class="getOrderStatusClass(order.status)" x-text="getOrderStatusLabel(order.status)"></span>
+                    <div class="text-[11px] text-gray-400 mt-1" x-text="order.timestamp"></div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-sm font-black" :class="darkMode ? 'text-white' : 'text-[#0F2E1A]'" x-text="formatPrice(order.total)"></div>
+                    <div class="text-[10px] text-gray-400" x-text="(order.itemsCount || 1) + ' item' + ((order.itemsCount || 1) > 1 ? 's' : '')"></div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-2 border-t" :class="darkMode ? 'border-gray-700' : 'border-gray-100'">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-[#EEF4EE] flex items-center justify-center font-black text-[10px] text-[#0F2E1A] shrink-0 text-center px-1" x-text="order.shop.split(' ')[0]"></div>
+                    <div class="min-w-0">
+                      <div class="font-extrabold text-sm truncate" x-text="order.shop"></div>
+                      <div class="text-[11px] text-gray-500 truncate" x-text="order.id + ' • ' + order.summary"></div>
+                    </div>
+                  </div>
+                  <button x-show="order.status === 'PAYMENT_FAILED'" type="button" @click="retryPayment(order)" class="px-3.5 py-2 rounded-full bg-red-600 text-white text-[11px] font-extrabold shrink-0">Retry Pay</button>
+                  <button x-show="order.status !== 'PAYMENT_FAILED'" type="button" @click="openTrackOrder(order.id)" class="px-3.5 py-2 rounded-full bg-[#0F2E1A] text-white text-[11px] font-extrabold shrink-0">Track Order</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <!-- CUSTOMER: MESSAGES LIST -->
+      <template x-if="mode === 'customer' && !customerAuthScreen && !customizingDish && activeTab === 'messages' && !activeChatShop">
+        <div class="space-y-3">
+          <template x-for="shop in shops" :key="shop.id">
+            <button
+              type="button"
+              @click="openShopChat(shop.id)"
+              class="w-full text-left rounded-2xl border overflow-hidden transition"
+              :class="getShopUnreadCount(shop.id) > 0
+                ? (darkMode ? 'bg-gray-800 border-emerald-500' : 'bg-white border-emerald-500 shadow-sm')
+                : (darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200')"
+            >
+              <div x-show="getShopUnreadCount(shop.id) > 0" class="px-3.5 py-1.5 bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-between">
+                <span>New message from <span x-text="shop.name"></span></span>
+                <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px]" x-text="getShopUnreadCount(shop.id) + ' new'"></span>
+              </div>
+              <div class="p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm truncate" x-text="shop.name"></div>
+                  <div class="text-[11px] text-gray-500 truncate" x-text="getShopMessages(shop.id).length > 0 ? (getShopMessages(shop.id)[getShopMessages(shop.id).length - 1].time + ' • Tap to read') : 'No messages yet'"></div>
+                </div>
+                <span class="text-xs font-bold shrink-0" :class="getShopUnreadCount(shop.id) > 0 ? 'text-emerald-500' : 'text-gray-400'">&rsaquo;</span>
+              </div>
+            </button>
+          </template>
+        </div>
+      </template>
+
+      <!-- CUSTOMER: ACTIVE CHAT -->
+      <template x-if="mode === 'customer' && !customerAuthScreen && !customizingDish && activeTab === 'messages' && activeChatShop">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <button type="button" @click="selectedChatShopId = null" class="text-xs font-bold text-[#0F2E1A] px-3 py-1.5 rounded-full bg-[#EEF4EE]">&larr; All Chats</button>
+            <button type="button" x-show="activeChatMessages.length > 0" @click="clearShopChat(activeChatShop.id)" class="text-[11px] font-bold text-red-700 bg-red-100 px-2.5 py-1 rounded-full">Clear Chat</button>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-between">
+            <span x-text="activeChatShop.name + ' • Live Updates'"></span>
+            <span class="text-[10px] uppercase tracking-wide bg-white/20 px-2 py-0.5 rounded-full">Active</span>
+          </div>
+          <div class="p-4 rounded-2xl border min-h-[240px] space-y-2.5" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+            <template x-for="msg in activeChatMessages" :key="msg.id">
+              <div class="bg-white text-[#0F2E1A] rounded-2xl px-3.5 py-2.5 text-xs space-y-1">
+                <div x-html="msg.html"></div>
+                <div class="text-[10px] text-gray-400" x-text="msg.time"></div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <!-- CUSTOMER: PROFILE -->
+      <template x-if="mode === 'customer' && !customerAuthScreen && !customizingDish && activeTab === 'profile'">
+        <div class="space-y-4">
+          <div class="px-4 py-3 rounded-full border text-center text-[11px] font-extrabold tracking-wide uppercase" :class="darkMode ? 'bg-gray-800 border-gray-700 text-gray-100' : 'bg-[#EEF4EE] border-[#DCE8DD] text-[#0F2E1A]'">
+            <span x-text="customerName"></span>
+            <span class="mx-1.5 opacity-50">&bull;</span>
+            <span class="text-emerald-600">ACTIVE</span>
+            <span class="mx-1.5 opacity-50">&bull;</span>
+            <span>EMAIL VERIFIED</span>
+          </div>
+
+          <div class="grid grid-cols-3 rounded-2xl border overflow-hidden divide-x" :class="darkMode ? 'bg-gray-800 border-gray-700 divide-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD] divide-[#DCE8DD]'">
+            <button type="button" @click="activeTab = 'orders'" class="py-3.5 flex flex-col items-center gap-1 text-xs font-bold transition hover:opacity-80">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+              <span>Orders</span>
+            </button>
+            <button type="button" @click="openSettingsModal()" class="py-3.5 flex flex-col items-center gap-1 text-xs font-bold transition hover:opacity-80">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+              </svg>
+              <span>Settings</span>
+            </button>
+            <button type="button" @click="toggleDarkMode()" class="py-3.5 flex flex-col items-center gap-1 text-xs font-bold transition hover:opacity-80">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z" />
+              </svg>
+              <span x-text="darkMode ? 'Light' : 'Theme'"></span>
+            </button>
+          </div>
+
+          <template x-if="latestCustomerOrder">
+            <button type="button" @click="latestCustomerOrder.status === 'PAYMENT_FAILED' ? (activeTab = 'orders') : openTrackOrder(latestCustomerOrder.id)" class="w-full text-left p-4 rounded-2xl border flex items-center justify-between gap-3 transition" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold truncate" x-text="'Latest Order - ' + latestCustomerOrder.id"></div>
+                <div class="text-xs text-gray-500 truncate" x-text="latestCustomerOrder.shop + ' - ' + (latestCustomerOrder.status === 'COMPLETED' ? 'Delivered' : (latestCustomerOrder.status === 'PAYMENT_FAILED' ? 'Payment Failed' : 'In Progress'))"></div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0" :class="latestCustomerOrder.paymentStatus === 'FAILED' ? 'bg-red-600 text-white' : (latestCustomerOrder.paymentStatus === 'CONFIRMED' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white')" x-text="latestCustomerOrder.paymentStatus === 'FAILED' ? 'FAILED' : (latestCustomerOrder.paymentStatus === 'CONFIRMED' ? 'PAID' : 'PENDING')"></span>
+            </button>
+          </template>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl border space-y-2" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+              <div class="text-xs font-extrabold">Weekly Spend</div>
+              <div class="text-lg font-black" x-text="formatPrice(weeklySpendTotal)"></div>
+              <div class="flex items-end gap-1.5 h-10 pt-1">
+                <span class="flex-1 rounded-t bg-[#4E855B]/80 h-6"></span>
+                <span class="flex-1 rounded-t bg-[#4E855B]/80 h-5"></span>
+                <span class="flex-1 rounded-t bg-[#4E855B]/60 h-3"></span>
+                <span class="flex-1 rounded-t bg-[#4E855B]/80 h-6"></span>
+                <span class="flex-1 rounded-t bg-[#0F2E1A] h-8"></span>
+                <span class="flex-1 rounded-t bg-[#4E855B]/70 h-4"></span>
+                <span class="flex-1 rounded-t bg-[#4E855B]/40 h-2"></span>
+              </div>
+              <div class="text-[10px] text-gray-500">From non-failed orders</div>
+            </div>
+
+            <button type="button" @click="activeTab = 'shops'; selectedShopId = null" class="p-4 rounded-2xl border flex flex-col justify-between space-y-2 text-left transition hover:opacity-90" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold">Favorite Spot</span>
+                  <span class="text-sm text-red-500">♥</span>
+                </div>
+                <div class="text-sm font-black mt-1 truncate" x-text="favoriteSpotSummary.primary"></div>
+              </div>
+              <div class="space-y-1">
+                <div class="text-[11px] text-gray-500" x-text="favoriteSpotSummary.subtitle"></div>
+                <div class="text-[10px] font-bold text-[#4E855B]" x-text="favoriteSpotSummary.count + ' liked shop' + (favoriteSpotSummary.count === 1 ? '' : 's')"></div>
+              </div>
+            </button>
+          </div>
+
+          <div class="pt-2">
+            <button type="button" @click="signOut()" class="w-full py-3 rounded-2xl border-2 border-red-600 text-red-600 text-sm font-extrabold transition hover:bg-red-50" :class="darkMode ? 'hover:bg-red-950/40' : ''">Log Out</button>
+          </div>
+        </div>
+      </template>
+
+      <!-- VENDOR AUTH -->
+      <template x-if="mode === 'vendor' && vendorAuthScreen">
+        <div class="space-y-4 py-2">
+          <h2 class="text-2xl font-black">Welcome as a Vendor</h2>
+          <div x-show="vendorAuthNotice" class="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold" x-text="vendorAuthNotice"></div>
+          <div x-show="duplicateVendorPrompt" class="p-4 rounded-2xl bg-[#FAF8F2] border border-[#EAB308] text-[#0F2E1A] space-y-3">
+            <div class="text-xs font-extrabold">These details have already been signed up. Do you want to log in?</div>
+            <div class="text-[11px] text-gray-600" x-text="duplicateVendorPrompt ? (duplicateVendorPrompt.businessName + ' • ' + duplicateVendorPrompt.email) : ''"></div>
+            <div class="flex gap-2">
+              <button type="button" @click="confirmSwitchToVendorLogin()" class="flex-1 py-2 rounded-xl bg-[#0F2E1A] text-white text-xs font-bold">Yes, log in</button>
+              <button type="button" @click="dismissDuplicateVendorPrompt()" class="flex-1 py-2 rounded-xl bg-[#EFECE3] text-[#0F2E1A] text-xs font-bold">No, change details</button>
+            </div>
+          </div>
+          <form @submit.prevent="submitVendorAuth()" class="space-y-3">
+            <template x-if="vendorAuthMode === 'signup'">
+              <div class="space-y-3">
+                <input type="text" x-model="vendorAuth.firstName" placeholder="First Name" class="w-full bg-[#EEF4EE] text-[#0F2E1A] rounded-xl px-3 py-2.5 text-sm outline-none" />
+                <input type="text" x-model="vendorAuth.businessName" placeholder="Business Name" class="w-full bg-[#EEF4EE] text-[#0F2E1A] rounded-xl px-3 py-2.5 text-sm outline-none" />
+              </div>
+            </template>
+            <input type="email" x-model="vendorAuth.email" placeholder="Email" class="w-full bg-[#EEF4EE] text-[#0F2E1A] rounded-xl px-3 py-2.5 text-sm outline-none" />
+            <button type="submit" class="w-full py-3 rounded-2xl bg-[#0F2E1A] text-white text-sm font-extrabold" x-text="vendorAuthMode === 'signup' ? 'SIGN UP' : 'SIGN IN'"></button>
+          </form>
+          <button type="button" @click="vendorAuthMode = vendorAuthMode === 'signup' ? 'signin' : 'signup'; duplicateVendorPrompt = null; vendorAuthNotice = ''" class="text-xs font-bold underline">
+            <span x-text="vendorAuthMode === 'signup' ? 'Already have an account? Sign in' : 'New vendor? Sign up'"></span>
+          </button>
+        </div>
+      </template>
+
+      <!-- VENDOR WORKSPACE -->
+      <template x-if="mode === 'vendor' && !vendorAuthScreen">
+        <div class="space-y-4">
+          <template x-if="activeTab === 'orders'">
+            <div class="space-y-3">
+              <div class="grid grid-cols-3 gap-2">
+                <template x-for="tab in ['NEW', 'COMPLETED', 'CANCELLED']" :key="tab">
+                  <button type="button" @click="vendorFilter = tab" class="py-2 rounded-xl text-xs font-bold" :class="vendorFilter === tab ? 'bg-[#F5E8C7] text-[#0F2E1A]' : 'bg-[#EEF4EE] text-gray-600'" x-text="tab"></button>
+                </template>
+              </div>
+              <template x-if="filteredVendorOrders.length === 0">
+                <div class="p-4 rounded-2xl text-xs text-gray-500 text-center bg-[#EEF4EE]">No <span class="font-bold" x-text="vendorFilter"></span> orders for <span class="font-bold" x-text="activeVendorShopName"></span>.</div>
+              </template>
+              <template x-for="order in filteredVendorOrders" :key="order.id">
+                <div class="p-4 rounded-2xl border space-y-2" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="font-extrabold text-sm" x-text="order.id + ' • ' + order.customer"></div>
+                    <div class="flex items-center gap-1.5">
+                      <span x-show="order.status === 'NEW' && !order.paymentConfirmed" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">UNCONFIRMED PAY</span>
+                      <span x-show="order.paymentConfirmed && !order.accepted && order.status === 'NEW'" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-600 text-white">PAID</span>
+                      <span x-show="order.accepted && order.status !== 'COMPLETED'" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white">ACCEPTED</span>
+                    </div>
+                  </div>
+                  <div class="text-xs font-semibold" x-text="order.item"></div>
+                  <div class="text-xs font-bold text-[#4E855B]" x-text="'Options / sides: ' + (order.addonsSummary || 'None')"></div>
+                  <div x-show="order.note" class="text-xs italic text-gray-500" x-text="'Note: ' + order.note"></div>
+                  <div class="text-xs font-extrabold" x-text="'Total: ' + formatPrice(order.total) + ' • ' + (order.paymentMethod === 'card' ? 'Card (Paystack)' : 'MoMo (Paystack)')"></div>
+
+                  <div class="flex flex-wrap gap-2 pt-1" x-show="order.status === 'NEW'">
+                    <button x-show="!order.paymentConfirmed" type="button" @click="confirmVendorPayment(order.id)" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">Confirm Payment</button>
+                    <button type="button" :disabled="!order.paymentConfirmed || order.accepted" @click="acceptOrder(order.id)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition" :class="!order.paymentConfirmed ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : (order.accepted ? 'bg-emerald-700 text-white opacity-95 cursor-default' : 'bg-[#0F2E1A] text-white')" x-text="order.accepted ? 'Accepted' : 'Accept'"></button>
+                    <button x-show="order.paymentConfirmed" type="button" @click="completeOrder(order.id)" class="px-3 py-1.5 rounded-lg bg-[#4E855B] text-white text-xs font-bold">Complete</button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
+
+          <template x-if="activeTab === 'menu'">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="font-extrabold text-base" x-text="activeVendorShopName"></h2>
+                  <p class="text-xs text-gray-500">Pick the right customization template per dish</p>
+                </div>
+                <button type="button" @click="openAddDishModal()" class="px-3.5 py-2 rounded-xl bg-[#0F2E1A] text-white text-xs font-bold">+ Add Dish</button>
+              </div>
+              <template x-for="dish in currentVendorDishes" :key="dish.id">
+                <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-2" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+                  <div>
+                    <div class="font-extrabold text-sm" x-text="dish.name"></div>
+                    <div class="text-[11px] text-gray-500" x-text="formatPrice(dish.price) + ' • ' + getTemplateLabel(dish.template)"></div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" @click="toggleDishAvailability(dish.id)" class="px-2.5 py-1 rounded-lg bg-white text-[#0F2E1A] text-[11px] font-bold" x-text="dish.available ? 'AVAILABLE' : 'SOLD OUT'"></button>
+                    <button type="button" @click="openEditDishModal(dish)" class="px-2.5 py-1 rounded-lg bg-[#F5E8C7] text-[#0F2E1A] text-[11px] font-bold">Edit</button>
+                    <button type="button" @click="deleteDish(dish.id)" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold">Delete</button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
+
+          <!-- VENDOR: PROFILE PAGE -->
+          <template x-if="activeTab === 'profile'">
+            <div class="space-y-4">
+              <div
+                class="p-4 rounded-2xl border flex items-center justify-between gap-3"
+                :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#D5E6D8] border-[#BFD6C3]'"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-full bg-[#0F2E1A] text-[#F5E8C7] flex items-center justify-center font-black text-sm shrink-0" x-text="activeVendorShopName.slice(0, 2).toUpperCase()"></div>
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-base truncate" x-text="activeVendorShopName"></div>
+                    <div class="flex items-center gap-1.5 text-xs font-semibold">
+                      <span class="w-2 h-2 rounded-full" :class="isVendorStoreOpen ? 'bg-emerald-500' : 'bg-red-500'"></span>
+                      <span :class="isVendorStoreOpen ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600'" x-text="isVendorStoreOpen ? 'Open' : 'Closed'"></span>
+                    </div>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-[#F5E8C7] text-[#0F2E1A] text-xs font-extrabold shrink-0">Vendor</span>
+              </div>
+
+              <div x-show="vendorProfileNotice" class="p-3 rounded-xl bg-emerald-100 text-[#0F2E1A] text-xs font-bold flex items-center justify-between">
+                <span x-text="vendorProfileNotice"></span>
+                <button type="button" @click="vendorProfileNotice = ''">✕</button>
+              </div>
+
+              <div
+                class="p-4 rounded-2xl border flex items-center justify-between gap-3"
+                :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'"
+              >
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-white/80 text-xl flex items-center justify-center shrink-0">🏪</div>
+                  <div>
+                    <div class="text-sm font-extrabold">Storefront Status</div>
+                    <div class="text-xs text-gray-500" x-text="isVendorStoreOpen ? 'Storefront Open' : 'Storefront Closed (orders paused)'"></div>
+                  </div>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                  <button
+                    type="button"
+                    @click="toggleStorefrontStatus()"
+                    class="relative w-12 h-6 rounded-full transition-colors duration-300"
+                    :class="isVendorStoreOpen ? 'bg-[#4E855B]' : 'bg-gray-300'"
+                    aria-label="Toggle Storefront Status"
+                  >
+                    <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300" :class="isVendorStoreOpen ? 'translate-x-6' : 'translate-x-0'"></span>
+                  </button>
+                  <span class="text-[10px] font-extrabold" x-text="isVendorStoreOpen ? 'ON' : 'OFF'"></span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="p-3 rounded-2xl border text-center space-y-0.5" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+                  <div class="text-lg font-black" x-text="vendorNewOrdersCount"></div>
+                  <div class="text-[10px] font-semibold text-gray-500">New Orders</div>
+                </div>
+                <div class="p-3 rounded-2xl border text-center space-y-0.5" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+                  <div class="text-base font-black" x-text="'GHS ' + Math.round(vendorTodayRevenue)"></div>
+                  <div class="text-[10px] font-semibold text-gray-500">Today</div>
+                </div>
+                <div class="p-3 rounded-2xl border text-center space-y-0.5" :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+                  <div class="text-lg font-black" x-text="availableDishesCount + '/' + currentVendorDishes.length"></div>
+                  <div class="text-[10px] font-semibold text-gray-500">Available</div>
+                </div>
+              </div>
+
+              <form @submit.prevent="saveVendorProfile()" class="space-y-3 pt-1">
+                <h2 class="text-sm font-extrabold">Business Details</h2>
+                <div class="space-y-1">
+                  <label class="block text-xs font-bold">Store Name</label>
+                  <input
+                    type="text"
+                    x-model="vendorProfileDraft.name"
+                    placeholder="Store Name"
+                    class="w-full rounded-xl px-3.5 py-2.5 text-sm border outline-none"
+                    :class="darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-[#EEF4EE] border-[#C8D8C9] text-[#0F2E1A]'"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label class="block text-xs font-bold">Campus Location / Address</label>
+                  <input
+                    type="text"
+                    x-model="vendorProfileDraft.location"
+                    placeholder="e.g. Central University Cafeteria"
+                    class="w-full rounded-xl px-3.5 py-2.5 text-sm border outline-none"
+                    :class="darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-[#EEF4EE] border-[#C8D8C9] text-[#0F2E1A]'"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label class="block text-xs font-bold">Vendor Phone</label>
+                  <input
+                    type="tel"
+                    x-model="vendorProfileDraft.phone"
+                    placeholder="e.g. 055 123 4567"
+                    class="w-full rounded-xl px-3.5 py-2.5 text-sm border outline-none"
+                    :class="darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-[#EEF4EE] border-[#C8D8C9] text-[#0F2E1A]'"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="w-full py-3 rounded-2xl bg-[#0F2E1A] text-white text-sm font-extrabold tracking-wide shadow-sm mt-2"
+                >
+                  SAVE
+                </button>
+              </form>
+
+              <div
+                class="p-4 rounded-2xl border flex items-center justify-between gap-3"
+                :class="darkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'"
+              >
+                <span class="text-sm font-bold">Dark Mode</span>
+                <div class="flex flex-col items-center gap-1">
+                  <button
+                    type="button"
+                    @click="toggleDarkMode()"
+                    class="relative w-12 h-6 rounded-full transition-colors duration-300"
+                    :class="darkMode ? 'bg-[#4E855B]' : 'bg-gray-300'"
+                    aria-label="Toggle Dark Mode"
+                  >
+                    <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300" :class="darkMode ? 'translate-x-6' : 'translate-x-0'"></span>
+                  </button>
+                  <span class="text-[10px] font-extrabold" x-text="darkMode ? 'ON' : 'OFF'"></span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                @click="signOut()"
+                class="w-full py-3 rounded-2xl border-2 border-red-600 text-red-600 text-sm font-extrabold transition hover:bg-red-50"
+                :class="darkMode ? 'hover:bg-red-950/40' : ''"
+              >
+                Log Out
+              </button>
+            </div>
+          </template>
+        </div>
+      </template>
+
+    </main>
+
+    <!-- FLOATING CART BAR -->
+    <div x-show="mode === 'customer' && !customerAuthScreen && !customizingDish && cart.length > 0" x-cloak class="fixed bottom-12 w-full max-w-md px-4 pb-2 z-20">
+      <button type="button" @click="openCheckoutModal()" class="w-full py-3 px-4 rounded-2xl bg-[#0F2E1A] text-white shadow-xl flex items-center justify-between text-xs font-extrabold">
+        <span class="px-2 py-0.5 rounded-full bg-white/15" x-text="cartItemsCount + ' item' + (cartItemsCount > 1 ? 's' : '')"></span>
+        <span>View Cart &amp; Pay</span>
+        <span x-text="formatPrice(cartTotal)"></span>
+      </button>
+    </div>
+
+    <!-- BOTTOM NAV: CUSTOMER -->
+    <nav x-show="mode === 'customer' && !customerAuthScreen" class="fixed bottom-0 w-full max-w-md border-t grid grid-cols-4 py-3 text-xs z-20" :class="darkMode ? 'bg-[#111827] border-gray-800 text-gray-200' : 'bg-white border-gray-200 text-[#0F2E1A]'">
+      <button type="button" @click="activeTab = 'home'; customizingDish = null" class="font-semibold" :class="activeTab === 'home' ? 'font-extrabold underline' : ''">Home</button>
+      <button type="button" @click="activeTab = 'shops'; selectedShopId = null; customizingDish = null" class="font-semibold" :class="activeTab === 'shops' ? 'font-extrabold underline' : ''">Shops</button>
+      <button type="button" @click="activeTab = 'orders'; customizingDish = null" class="font-semibold" :class="activeTab === 'orders' ? 'font-extrabold underline' : ''">Orders</button>
+      <button type="button" @click="activeTab = 'profile'; customizingDish = null" class="font-semibold" :class="activeTab === 'profile' ? 'font-extrabold underline' : ''">Profile</button>
+    </nav>
+
+    <!-- BOTTOM NAV: VENDOR -->
+    <nav x-show="mode === 'vendor' && !vendorAuthScreen" class="fixed bottom-0 w-full max-w-md border-t grid grid-cols-3 py-3 text-xs z-20" :class="darkMode ? 'bg-[#111827] border-gray-800 text-gray-200' : 'bg-white border-gray-200 text-[#0F2E1A]'">
+      <button type="button" @click="activeTab = 'orders'" class="font-semibold" :class="activeTab === 'orders' ? 'font-extrabold underline' : ''">Orders</button>
+      <button type="button" @click="activeTab = 'menu'" class="font-semibold" :class="activeTab === 'menu' ? 'font-extrabold underline' : ''">Menu</button>
+      <button type="button" @click="activeTab = 'profile'; syncVendorProfileDraft()" class="font-semibold" :class="activeTab === 'profile' ? 'font-extrabold underline' : ''">Profile</button>
+    </nav>
+
+    <!-- MODAL: CART & CHECKOUT -->
+    <div x-show="showCheckoutModal" x-cloak class="fixed inset-0 bg-black/45 flex items-end sm:items-center justify-center p-0 sm:p-4 z-40">
+      <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto" :class="darkMode ? 'bg-[#1F2937] text-gray-100' : 'bg-white text-[#0F2E1A]'" @click.outside="showCheckoutModal = false">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold">Checkout</h3>
+          <button type="button" @click="showCheckoutModal = false" class="text-sm font-bold opacity-60">✕</button>
+        </div>
+
+        <div class="space-y-2">
+          <template x-for="item in cart" :key="item.cartKey">
+            <div class="p-3 rounded-2xl flex items-center justify-between gap-2 border" :class="darkMode ? 'bg-gray-900 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+              <div class="min-w-0">
+                <div class="font-bold text-xs truncate" x-text="item.name"></div>
+                <div class="text-[11px] text-gray-500 truncate" x-text="item.addonsSummary + ' • ' + formatPrice(item.price * item.qty)"></div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" @click="updateCartQty(item.cartKey, -1)" class="w-6 h-6 rounded-lg bg-white text-[#0F2E1A] font-bold text-xs">&minus;</button>
+                <span class="text-xs font-bold w-4 text-center" x-text="item.qty"></span>
+                <button type="button" @click="updateCartQty(item.cartKey, 1)" class="w-6 h-6 rounded-lg bg-[#0F2E1A] text-white font-bold text-xs">+</button>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <div class="space-y-2">
+          <input type="text" x-model="customerName" placeholder="Your name" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none border" :class="darkMode ? 'bg-gray-900 border-gray-700 text-white' : 'bg-[#FAF8F2] border-[#E6E1D3] text-[#0F2E1A]'" />
+          <input type="text" x-model="deliveryLocation" placeholder="Drop-off / hostel location" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none border" :class="darkMode ? 'bg-gray-900 border-gray-700 text-white' : 'bg-[#FAF8F2] border-[#E6E1D3] text-[#0F2E1A]'" />
+          <input type="text" x-model="orderNote" placeholder="Optional order note (e.g. no onions, extra spicy)" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none border" :class="darkMode ? 'bg-gray-900 border-gray-700 text-white' : 'bg-[#FAF8F2] border-[#E6E1D3] text-[#0F2E1A]'" />
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold">Payment Method (Paystack)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" @click="paymentMethod = 'momo'" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold transition" :class="paymentMethod === 'momo' ? 'bg-[#0F2E1A] text-white border-[#0F2E1A]' : (darkMode ? 'bg-gray-900 border-gray-700 text-gray-200' : 'bg-white border-gray-200 text-[#0F2E1A]')">Mobile Money</button>
+            <button type="button" @click="paymentMethod = 'card'" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold transition" :class="paymentMethod === 'card' ? 'bg-[#0F2E1A] text-white border-[#0F2E1A]' : (darkMode ? 'bg-gray-900 border-gray-700 text-gray-200' : 'bg-white border-gray-200 text-[#0F2E1A]')">Debit / Credit Card</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border flex items-center justify-between" :class="darkMode ? 'bg-gray-900 border-gray-700' : 'bg-[#EEF4EE] border-[#DCE8DD]'">
+          <div>
+            <div class="text-[11px] font-bold opacity-75">Total to Pay (Locked)</div>
+            <div class="text-[10px] text-gray-500">Server recalculates on backend handoff</div>
+          </div>
+          <div class="text-base font-black" x-text="formatPrice(cartTotal)"></div>
+        </div>
+
+        <button type="button" @click="startPaystackCheckout()" class="w-full py-3.5 rounded-2xl bg-[#0F2E1A] text-white text-sm font-extrabold" x-text="'Pay ' + formatPrice(cartTotal) + ' with Paystack'"></button>
+      </div>
+    </div>
+
+    <!-- MODAL: MOCK PAYSTACK CHECKOUT STEP -->
+    <div x-show="showPaystackModal" x-cloak class="fixed inset-0 bg-black/55 flex items-center justify-center p-4 z-50">
+      <div class="w-full max-w-sm rounded-3xl bg-white text-[#0F2E1A] p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600">Paystack Checkout (Mock)</div>
+            <div class="text-sm font-black" x-text="pendingPaystackOrder ? pendingPaystackOrder.shop : ''"></div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-gray-400">Amount Due</div>
+            <div class="text-base font-black" x-text="pendingPaystackOrder ? formatPrice(pendingPaystackOrder.total) : ''"></div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-gray-50 text-xs text-gray-600 space-y-1">
+          <div class="font-bold text-[#0F2E1A]" x-text="pendingPaystackOrder ? ('Order: ' + pendingPaystackOrder.id) : ''"></div>
+          <div x-text="pendingPaystackOrder ? ('Method: ' + (pendingPaystackOrder.paymentMethod === 'card' ? 'Card' : 'Mobile Money')) : ''"></div>
+          <div class="text-[11px] text-gray-400">Demo mode: choose an outcome below to test the frontend states before backend Paystack APIs are connected.</div>
+        </div>
+
+        <div class="space-y-2">
+          <button type="button" @click="completeMockPaystack('success')" class="w-full py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Simulate Payment Success</button>
+          <button type="button" @click="completeMockPaystack('failed')" class="w-full py-3 rounded-xl bg-red-100 text-red-700 text-xs font-extrabold">Simulate Payment Failed</button>
+          <button type="button" @click="showPaystackModal = false; pendingPaystackOrder = null" class="w-full py-2 text-xs font-bold text-gray-400">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: TRACK ORDER -->
+    <div x-show="activeTrackingOrder" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      <div class="w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl" :class="darkMode ? 'bg-[#1F2937] text-gray-100' : 'bg-white text-[#0F2E1A]'" @click.outside="trackingOrderId = null">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-gray-400" x-text="activeTrackingOrder ? activeTrackingOrder.id : ''"></div>
+            <h3 class="text-lg font-extrabold" x-text="activeTrackingOrder ? activeTrackingOrder.shop : ''"></h3>
+          </div>
+          <button type="button" @click="trackingOrderId = null" class="text-sm font-bold opacity-60">✕</button>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold bg-emerald-600 text-white">✓</span>
+            <span class="font-bold">Payment submitted via Paystack</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold" :class="activeTrackingOrder && activeTrackingOrder.paymentStatus === 'CONFIRMED' ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-500'">2</span>
+            <span :class="activeTrackingOrder && activeTrackingOrder.paymentStatus === 'CONFIRMED' ? 'font-bold' : 'text-gray-400'">Vendor confirmed payment</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold" :class="activeTrackingOrder && (activeTrackingOrder.status === 'CONFIRMED' || activeTrackingOrder.status === 'COMPLETED') ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-500'">3</span>
+            <span :class="activeTrackingOrder && (activeTrackingOrder.status === 'CONFIRMED' || activeTrackingOrder.status === 'COMPLETED') ? 'font-bold' : 'text-gray-400'">Order accepted &amp; preparing</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold" :class="activeTrackingOrder && activeTrackingOrder.status === 'COMPLETED' ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-500'">4</span>
+            <span :class="activeTrackingOrder && activeTrackingOrder.status === 'COMPLETED' ? 'font-bold' : 'text-gray-400'">Ready / Completed</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl text-xs space-y-1" :class="darkMode ? 'bg-gray-900' : 'bg-[#EEF4EE]'">
+          <div class="font-bold" x-text="activeTrackingOrder ? activeTrackingOrder.summary : ''"></div>
+          <div class="text-gray-500" x-text="activeTrackingOrder ? ('Total: ' + formatPrice(activeTrackingOrder.total)) : ''"></div>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" @click="if (activeTrackingOrder) openShopChat(activeTrackingOrder.shopId)" class="flex-1 py-2.5 rounded-xl bg-[#0F2E1A] text-white text-xs font-extrabold">Message Shop</button>
+          <button type="button" @click="trackingOrderId = null" class="px-4 py-2.5 rounded-xl bg-[#EEF4EE] text-[#0F2E1A] text-xs font-bold">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: YOUR PROFILE (SETTINGS) -->
+    <div x-show="showSettingsModal" x-cloak class="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+      <div class="w-full max-w-sm rounded-3xl bg-[#FAF8F2] text-[#1A2438] p-6 space-y-5 shadow-2xl border border-[#E6E1D3]" @click.outside="showSettingsModal = false">
+        <div class="flex items-center justify-between">
+          <div class="w-6"></div>
+          <h3 class="text-xl font-extrabold">Your profile</h3>
+          <button type="button" @click="showSettingsModal = false" class="text-lg font-semibold">✕</button>
+        </div>
+        <div class="space-y-4 text-sm">
+          <div>
+            <label class="block text-xs font-bold mb-1.5">Name</label>
+            <input type="text" x-model="settingsDraft.name" class="w-full bg-white rounded-xl px-4 py-3 text-sm font-medium border-2 border-[#EAB308] outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5">Interface language</label>
+            <select x-model="settingsDraft.interfaceLanguage" class="w-full bg-[#FAF8F2] rounded-xl px-4 py-3 text-sm font-semibold border border-[#DDD8C8] outline-none">
+              <template x-for="opt in languageOptions" :key="opt"><option :value="opt" x-text="opt"></option></template>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5">Default meal language</label>
+            <select x-model="settingsDraft.defaultMealLanguage" class="w-full bg-[#FAF8F2] rounded-xl px-4 py-3 text-sm font-semibold border border-[#DDD8C8] outline-none">
+              <template x-for="opt in languageOptions" :key="opt"><option :value="opt" x-text="opt"></option></template>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-center gap-3">
+          <button type="button" @click="showSettingsModal = false" class="px-7 py-2.5 rounded-full bg-[#EFECE3] text-sm font-bold">Close</button>
+          <button type="button" @click="saveSettingsModal()" class="px-8 py-2.5 rounded-full bg-[#151D30] text-white text-sm font-bold">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT DISH -->
+    <div x-show="showAddDishModal" x-cloak class="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-30">
+      <div class="w-full max-w-sm bg-white text-[#0F2E1A] rounded-2xl p-5 space-y-4 shadow-xl" @click.outside="showAddDishModal = false; editingDishId = null">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold" x-text="editingDishId ? 'Edit Dish' : 'Add New Dish'"></h3>
+          <button type="button" @click="showAddDishModal = false; editingDishId = null" class="text-sm font-bold text-gray-400">✕</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold mb-1">Dish Name</label>
+            <input type="text" x-model="newDish.name" placeholder="e.g. BANKU or BOBA MILK TEA" class="w-full bg-[#EEF4EE] rounded-xl px-3 py-2 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Category</label>
+            <select x-model="newDish.category" class="w-full bg-[#EEF4EE] rounded-xl px-3 py-2 outline-none">
+              <template x-for="cat in dishCategories" :key="cat"><option :value="cat" x-text="cat"></option></template>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Customization Style</label>
+            <select x-model="newDish.template" class="w-full bg-[#EEF4EE] rounded-xl px-3 py-2 outline-none">
+              <template x-for="tpl in templateOptions" :key="tpl.value"><option :value="tpl.value" x-text="tpl.label"></option></template>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Base Price (GHS)</label>
+            <input type="number" step="0.01" x-model="newDish.price" placeholder="25.00" class="w-full bg-[#EEF4EE] rounded-xl px-3 py-2 outline-none" />
+          </div>
+          <label class="flex items-center justify-between text-xs font-bold">
+            <span>Available Now</span>
+            <input type="checkbox" x-model="newDish.available" class="w-4 h-4 accent-[#0F2E1A]" />
+          </label>
+        </div>
+        <button type="button" @click="saveNewDish()" class="w-full py-2.5 rounded-xl bg-[#0F2E1A] text-white text-xs font-bold" x-text="editingDishId ? 'UPDATE DISH' : 'SAVE'"></button>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
