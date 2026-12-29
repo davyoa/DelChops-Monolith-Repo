@@ -156,8 +156,11 @@
         <label class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-md text-light-on-surface">Password</span>
           <div class="flex items-center rounded-md bg-light-surface-container border border-light-outline-variant overflow-hidden focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
-            <input type="password" x-model="signupPassword" placeholder="Create a password" required class="w-full bg-transparent border-0 px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
-            <span class="px-gutter-md text-light-on-surface-variant"><i data-lucide="eye" class="text-[18px]" aria-hidden="true"></i></span>
+            <input :type="showSignupPassword ? 'text' : 'password'" x-model="signupPassword" placeholder="Create a password" required class="w-full bg-transparent border-0 px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+            <button type="button" @click="showSignupPassword = !showSignupPassword" :aria-label="showSignupPassword ? 'Hide password' : 'Show password'" :aria-pressed="showSignupPassword" class="inline-flex h-10 w-10 shrink-0 items-center justify-center text-light-on-surface-variant hover:text-light-on-surface">
+              <span x-show="!showSignupPassword"><i data-lucide="eye" class="text-[18px]" aria-hidden="true"></i></span>
+              <span x-show="showSignupPassword"><i data-lucide="eye-off" class="text-[18px]" aria-hidden="true"></i></span>
+            </button>
           </div>
         </label>
 
@@ -198,23 +201,25 @@
       <div x-show="loginError" class="mb-gutter-md p-gutter-sm rounded-md bg-light-error-container text-light-error text-sm text-center">
         <span x-text="loginError"></span>
       </div>
+      <div x-show="loginNotice" class="rounded-md bg-light-surface-container p-gutter-sm text-center font-body text-body-sm text-light-on-surface-variant" x-text="loginNotice"></div>
       <label class="flex flex-col gap-gutter-xs">
         <span class="font-label text-label-md text-light-on-surface">Email</span>
-        <input type="email" x-model="loginEmail" value="name@gmail.com" required class="w-full rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input type="email" x-model="loginEmail" @input="loginNotice = ''" placeholder="name@gmail.com" required class="w-full rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </label>
 
       <div class="flex flex-col gap-gutter-xs">
         <label class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-md text-light-on-surface">Password</span>
           <div class="flex items-center rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
-            <input type="password" x-model="loginPassword" value="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required class="w-full bg-transparent border-0 px-0 py-gutter-sm font-body text-body-md text-light-on-surface focus:ring-0">
-            <button type="button" aria-label="Toggle password visibility" class="text-light-on-surface-variant hover:text-light-on-surface">
-              <i data-lucide="eye" class="text-[20px]" aria-hidden="true"></i>
+            <input :type="showLoginPassword ? 'text' : 'password'" x-model="loginPassword" required class="w-full bg-transparent border-0 px-0 py-gutter-sm font-body text-body-md text-light-on-surface focus:ring-0">
+            <button type="button" @click="showLoginPassword = !showLoginPassword" :aria-label="showLoginPassword ? 'Hide password' : 'Show password'" :aria-pressed="showLoginPassword" class="inline-flex h-10 w-10 shrink-0 items-center justify-center text-light-on-surface-variant hover:text-light-on-surface">
+              <span x-show="!showLoginPassword"><i data-lucide="eye" class="text-[20px]" aria-hidden="true"></i></span>
+              <span x-show="showLoginPassword"><i data-lucide="eye-off" class="text-[20px]" aria-hidden="true"></i></span>
             </button>
           </div>
         </label>
         <div class="flex justify-end">
-          <a href="#" class="font-label text-label-sm text-light-primary hover:underline">Forgot Password?</a>
+          <button type="button" @click="loginError = ''; loginNotice = 'Password recovery is not available in this demo yet.'" class="font-label text-label-sm text-light-primary hover:underline">Forgot Password?</button>
         </div>
       </div>
 
@@ -406,6 +411,14 @@
         <i data-lucide="search" class="text-[20px] text-light-on-surface-variant" aria-hidden="true"></i>
         <input type="search" x-model="shopSearch" @input.debounce.250ms="syncShopRoute" placeholder="Search shops or locations" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
       </label>
+      <div @scroll.passive="updateScrollFade($el)" class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scroll-fade" role="group" aria-label="Filter shops by status and category">
+        <button @click="shopFilter = 'all'; syncShopRoute()" :aria-pressed="shopFilter === 'all'" :class="shopFilter === 'all' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm">All shops</button>
+        <button @click="shopFilter = 'open'; syncShopRoute()" :aria-pressed="shopFilter === 'open'" :class="shopFilter === 'open' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm">Open now</button>
+        <button @click="shopFilter = 'favorites'; syncShopRoute()" :aria-pressed="shopFilter === 'favorites'" :class="shopFilter === 'favorites' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm">Favourites</button>
+        <template x-for="category in shopCategoryOptions" :key="category">
+          <button @click="shopCategory = category; syncShopRoute()" :aria-pressed="shopCategory === category" :class="shopCategory === category ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm" x-text="category === 'all' ? 'All categories' : category === 'new' ? 'New shops' : category"></button>
+        </template>
+      </div>
       <section x-show="shopCategory === 'all' && shopFilter === 'all' && !shopSearch" class="flex flex-col gap-gutter-sm">
         <h2 class="font-title text-title-sm text-light-on-surface">New around campus</h2>
         <div @scroll.passive="updateScrollFade($el)" class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scroll-fade">
@@ -421,51 +434,46 @@
           </template>
         </div>
       </section>
-      <div @scroll.passive="updateScrollFade($el)" class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scroll-fade" aria-label="Filter shops">
-        <button @click="shopFilter = 'all'; syncShopRoute()" :class="shopFilter === 'all' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm">All shops</button>
-        <button @click="shopFilter = 'open'; syncShopRoute()" :class="shopFilter === 'open' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm">Open now</button>
-        <button @click="shopFilter = 'favorites'; syncShopRoute()" :class="shopFilter === 'favorites' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm">Favourites</button>
-      </div>
-      <div @scroll.passive="updateScrollFade($el)" class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scroll-fade" aria-label="Shop categories">
-        <template x-for="category in shopCategoryOptions" :key="category">
-          <button @click="shopCategory = category; syncShopRoute()" :class="shopCategory === category ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'" class="shrink-0 rounded-full border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-sm" x-text="category === 'all' ? 'All categories' : category === 'new' ? 'New shops' : category"></button>
-        </template>
-      </div>
-      <p class="font-body text-body-sm text-light-on-surface-variant" x-text="`${filteredShops.length} ${filteredShops.length === 1 ? 'shop' : 'shops'}`"></p>
-      <div x-show="filteredShops.length" class="grid grid-cols-2 items-stretch gap-gutter-sm">
-        <template x-for="v in filteredShops" :key="v.id">
-          <article class="min-w-0 overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface">
-            <button @click="openStore(v.id)" class="block w-full text-left">
-              <img :src="`https://placehold.co/300x180/11371E/ffffff?text=${encodeURIComponent(v.name)}`" :alt="v.name" class="h-28 w-full object-cover">
-            </button>
-            <div class="p-gutter-sm">
-              <div class="flex items-start justify-between gap-gutter-xs">
-                <button @click="openStore(v.id)" class="min-w-0 truncate text-left font-title text-title-sm text-light-on-surface" x-text="v.name"></button>
-                <button @click="toggleFavoriteVendor(v.id)" :aria-label="favoriteVendorIds.includes(v.id) ? `Remove ${v.name} from favourites` : `Add ${v.name} to favourites`" :class="favoriteVendorIds.includes(v.id) ? 'favorite-active text-light-primary' : 'text-light-on-surface-variant'" class="shrink-0">
-                  <i data-lucide="heart" class="text-[18px]" aria-hidden="true"></i>
-                </button>
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-sm text-light-on-surface">Shop results</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" x-text="`${filteredShops.length} ${filteredShops.length === 1 ? 'shop' : 'shops'}`"></p>
+        </div>
+        <div x-show="filteredShops.length" class="grid grid-cols-2 items-stretch gap-gutter-sm">
+          <template x-for="v in filteredShops" :key="v.id">
+            <article class="min-w-0 overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface">
+              <button @click="openStore(v.id)" class="block w-full text-left">
+                <img :src="`https://placehold.co/300x180/11371E/ffffff?text=${encodeURIComponent(v.name)}`" :alt="v.name" class="h-28 w-full object-cover">
+              </button>
+              <div class="p-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-xs">
+                  <button @click="openStore(v.id)" class="min-w-0 truncate text-left font-title text-title-sm text-light-on-surface" x-text="v.name"></button>
+                  <button @click="toggleFavoriteVendor(v.id)" :aria-label="favoriteVendorIds.includes(v.id) ? `Remove ${v.name} from favourites` : `Add ${v.name} to favourites`" :class="favoriteVendorIds.includes(v.id) ? 'favorite-active text-light-primary' : 'text-light-on-surface-variant'" class="shrink-0">
+                    <i data-lucide="heart" class="text-[18px]" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <span x-show="v.isNew" class="mt-gutter-xs inline-flex rounded-full bg-light-secondary-container px-gutter-sm py-1 font-label text-label-sm text-light-on-secondary-container">New shop</span>
+                <p class="mt-gutter-xs min-h-8 font-body text-body-xs text-light-on-surface-variant line-clamp-2" x-text="v.location"></p>
+                <div class="mt-gutter-sm flex items-center justify-between gap-1">
+                  <span :class="v.active ? 'text-success' : 'text-light-on-surface-variant'" class="inline-flex items-center gap-1 font-label text-label-sm">
+                    <span class="h-1.5 w-1.5 rounded-full" :class="v.active ? 'bg-success' : 'bg-light-outline'"></span>
+                    <span x-text="v.active ? 'Open' : 'Closed'"></span>
+                  </span>
+                  <button @click="openStore(v.id)" class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary">
+                    Menu<i data-lucide="arrow-up-right" class="text-[14px]" aria-hidden="true"></i>
+                  </button>
+                </div>
               </div>
-              <span x-show="v.isNew" class="mt-gutter-xs inline-flex rounded-full bg-light-secondary-container px-gutter-sm py-1 font-label text-label-sm text-light-on-secondary-container">New shop</span>
-              <p class="mt-gutter-xs min-h-8 font-body text-body-xs text-light-on-surface-variant line-clamp-2" x-text="v.location"></p>
-              <div class="mt-gutter-sm flex items-center justify-between gap-1">
-                <span :class="v.active ? 'text-success' : 'text-light-on-surface-variant'" class="inline-flex items-center gap-1 font-label text-label-sm">
-                  <span class="h-1.5 w-1.5 rounded-full" :class="v.active ? 'bg-success' : 'bg-light-outline'"></span>
-                  <span x-text="v.active ? 'Open' : 'Closed'"></span>
-                </span>
-                <button @click="openStore(v.id)" class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary">
-                  Menu<i data-lucide="arrow-up-right" class="text-[14px]" aria-hidden="true"></i>
-                </button>
-              </div>
-            </div>
-          </article>
-        </template>
-      </div>
-      <div x-show="filteredShops.length === 0" class="rounded-lg border border-dashed border-light-outline-variant p-gutter-xl text-center">
-        <i data-lucide="store" class="mx-auto text-[32px] text-light-on-surface-variant" aria-hidden="true"></i>
-        <p class="mt-gutter-sm font-title text-title-md text-light-on-surface">No shops found</p>
-        <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface-variant">Try another search or filter.</p>
-        <button @click="shopSearch = ''; shopFilter = 'all'; shopCategory = 'all'; syncShopRoute()" class="mt-gutter-md font-label text-label-sm text-light-primary">Clear filters</button>
-      </div>
+            </article>
+          </template>
+        </div>
+        <div x-show="filteredShops.length === 0" class="rounded-lg border border-dashed border-light-outline-variant p-gutter-xl text-center">
+          <i data-lucide="store" class="mx-auto text-[32px] text-light-on-surface-variant" aria-hidden="true"></i>
+          <p class="mt-gutter-sm font-title text-title-md text-light-on-surface">No shops found</p>
+          <p class="mt-gutter-xs font-body text-body-sm text-light-on-surface-variant">Try another search or filter.</p>
+          <button @click="shopSearch = ''; shopFilter = 'all'; shopCategory = 'all'; syncShopRoute()" class="mt-gutter-md font-label text-label-sm text-light-primary">Clear filters</button>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -835,7 +843,7 @@
   </div>
 
   <!-- ===== ORDER CONFIRMATION (from OrderCompleted.html) ===== -->
-  <div x-cloak x-show="view === 'order-confirmation'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="min-h-[100dvh] w-full flex flex-col justify-between gap-section">
+  <div x-cloak x-show="view === 'order-confirmation'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="min-h-[100dvh] w-full px-page-margin flex flex-col justify-between gap-section">
     <header class="pt-gutter-md text-center">
       <h1 class="font-headline text-headline-lg-mobile text-light-primary tracking-wide">ORDER RECEIVED</h1>
     </header>
@@ -858,15 +866,15 @@
   </div>
 
   <!-- ===== ORDER TRACKING (from OrderOnTheWay.html) ===== -->
-  <div x-cloak x-show="view === 'order-tracker'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col justify-between gap-section">
+  <div x-cloak x-show="view === 'order-tracker'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full px-page-margin flex flex-col justify-between gap-section">
     <div class="flex flex-col gap-gutter-xs pt-gutter-sm">
       <div class="flex items-center gap-gutter-md">
-        <div class="flex-1 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+        <div role="progressbar" aria-label="Order progress" aria-valuemin="1" aria-valuemax="5" :aria-valuenow="orderProgressStep" class="flex-1 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
           <div :class="orderStatus === 'pending' ? 'w-1/5' : orderStatus === 'confirmed' ? 'w-2/5' : orderStatus === 'preparing' ? 'w-3/5' : orderStatus === 'out_for_delivery' ? 'w-4/5' : 'w-5/5'" class="h-full rounded-full bg-light-primary transition-all duration-300"></div>
         </div>
         <i data-lucide="clock-3" class="text-[24px] text-light-on-surface" aria-hidden="true"></i>
       </div>
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
         <span class="font-label text-label-sm text-light-primary" x-text="orderProgressText"></span>
         <span class="font-label text-label-sm text-success" x-text="orderPaymentText"></span>
       </div>
@@ -892,14 +900,14 @@
 
     <div class="flex flex-col items-center gap-gutter-md pb-gutter-lg">
       <button @click="setView('my-orders')" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-lg font-label text-label-lg hover:bg-light-secondary">
-        <span>AGREE</span>
+        <span>VIEW MY ORDERS</span>
       </button>
-      <a @click="setView('customer-home')" class="font-label text-label-lg text-light-on-surface hover:underline">Not now</a>
+      <button type="button" @click="setView('customer-home')" class="font-label text-label-lg text-light-on-surface hover:underline">Not now</button>
     </div>
   </div>
 
   <!-- ===== ORDER FAILED (from CustomerOrders.html) ===== -->
-  <div x-cloak x-show="view === 'order-failed'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full flex flex-col justify-between gap-section">
+  <div x-cloak x-show="view === 'order-failed'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="min-h-[100dvh] w-full px-page-margin flex flex-col justify-between gap-section">
     <header class="pt-gutter-md text-center">
       <h1 class="font-headline text-headline-lg-mobile text-light-primary tracking-wide">ORDER FAILED</h1>
     </header>
@@ -929,7 +937,7 @@
       <div class="w-9"></div>
     </header>
 
-    <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
+    <main class="flex-1 px-page-margin pb-[88px] flex flex-col gap-section">
       <div x-show="orders.length === 0" class="flex-1 flex flex-col items-center justify-center text-center">
         <i data-lucide="receipt-text" class="text-[64px] text-light-on-surface-variant mb-4" aria-hidden="true"></i>
         <h2 class="font-headline text-headline-md text-light-on-surface">No orders yet</h2>
@@ -995,12 +1003,12 @@
       <div class="w-9"></div>
     </header>
 
-    <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
+    <main class="flex-1 px-page-margin pb-[88px] flex flex-col gap-section">
       <div class="flex items-center gap-gutter-md">
         <img src="https://placehold.co/64x64/11371E/ffffff?text=M" alt="Profile" class="w-16 h-16 rounded-full object-cover border border-light-outline-variant">
-        <div class="flex flex-col">
+        <div class="min-w-0 flex flex-col">
           <h2 class="font-headline text-headline-md text-light-on-surface" x-text="user?.name || profileName"></h2>
-          <p class="font-body text-body-sm text-light-on-surface-variant" x-text="user?.email || profileEmail"></p>
+          <p class="break-words font-body text-body-sm text-light-on-surface-variant" x-text="user?.email || profileEmail"></p>
         </div>
       </div>
 
@@ -1045,17 +1053,17 @@
       <div class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md mt-gutter-md">
         <h3 class="font-title text-title-sm text-light-on-surface mb-gutter-sm">Account Details</h3>
         <div class="flex flex-col gap-gutter-sm">
-          <label class="flex items-center justify-between gap-gutter-sm">
+          <label class="flex min-w-0 flex-col gap-gutter-xs">
             <span class="font-body text-body-sm text-light-on-surface-variant">Name</span>
-            <input type="text" x-model="profileName" value="Michael Owusu" @change="saveProfile" class="font-body text-body-sm text-light-on-surface bg-transparent border-0 focus:ring-0">
+            <input type="text" autocomplete="name" x-model="profileName" value="Michael Owusu" @change="saveProfile" class="w-full min-w-0 rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           </label>
-          <label class="flex items-center justify-between gap-gutter-sm">
+          <label class="flex min-w-0 flex-col gap-gutter-xs">
             <span class="font-body text-body-sm text-light-on-surface-variant">Email</span>
-            <input type="email" x-model="profileEmail" value="michaelowusu@gmail.com" @change="saveProfile" class="font-body text-body-sm text-light-on-surface bg-transparent border-0 focus:ring-0">
+            <input type="email" autocomplete="email" x-model="profileEmail" value="michaelowusu@gmail.com" @change="saveProfile" class="w-full min-w-0 rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           </label>
-          <label class="flex items-center justify-between gap-gutter-sm">
+          <label class="flex min-w-0 flex-col gap-gutter-xs">
             <span class="font-body text-body-sm text-light-on-surface-variant">Phone Number</span>
-            <input type="tel" x-model="profilePhone" value="+233 24 555 0192" maxlength="30" @change="saveProfile" class="font-body text-body-sm text-light-on-surface tabular-nums bg-transparent border-0 focus:ring-0">
+            <input type="tel" autocomplete="tel" x-model="profilePhone" value="+233 24 555 0192" maxlength="30" @change="saveProfile" class="w-full min-w-0 rounded-md bg-light-surface-container border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           </label>
         </div>
         <div class="mt-gutter-md flex items-center justify-between gap-gutter-sm">
@@ -1099,7 +1107,7 @@
       <div class="w-9"></div>
     </header>
 
-    <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
+    <main class="flex-1 px-page-margin pb-[88px] flex flex-col gap-section">
       <section class="flex items-center justify-between gap-gutter-sm rounded-lg border border-light-outline-variant bg-light-surface-container p-gutter-md">
         <div>
           <p class="font-label text-label-sm text-light-on-surface-variant">Vendor mode</p>
@@ -1143,7 +1151,7 @@
       </button>
     </header>
 
-    <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
+    <main class="flex-1 px-page-margin pb-[88px] flex flex-col gap-section">
       <p x-show="menuFormMessage" class="font-body text-body-sm text-success" x-text="menuFormMessage"></p>
       <form x-show="menuFormOpen" @submit.prevent="saveMenuItem" class="rounded-lg border border-light-outline-variant bg-light-surface-container p-gutter-md flex flex-col gap-gutter-sm">
         <h2 class="font-title text-title-sm text-light-on-surface" x-text="editingMenuItemId === null ? 'Add a menu item' : 'Edit menu item'"></h2>
@@ -1217,7 +1225,7 @@
       <div class="w-9"></div>
     </header>
 
-    <main class="flex-1 px-page-margin pb-[80px] flex flex-col gap-section">
+    <main class="flex-1 px-page-margin pb-[88px] flex flex-col gap-section">
       <div @scroll.passive="updateScrollFade($el)" class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs scroll-fade">
         <template x-for="tab in ['New / Pending','In Kitchen','Out for Delivery','Completed / Cancelled']" :key="tab">
           <button @click="queueTab = tab" :class="queueTab === tab ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant'" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-sm whitespace-nowrap transition-colors" x-text="tab"></button>

@@ -11,13 +11,16 @@ Alpine.data('dcApp', () => ({
   appMode: 'customer',
   signupError: '',
   loginError: '',
+  loginNotice: '',
   signupFirstName: '',
   signupLastName: '',
   signupEmail: '',
   signupPhone: '',
   signupPassword: '',
+  showSignupPassword: false,
   loginEmail: '',
   loginPassword: '',
+  showLoginPassword: false,
 
   // --- Cart state ---
   cart: { items: [], vendorId: null, vendorName: '' },
@@ -41,6 +44,11 @@ Alpine.data('dcApp', () => ({
     const i = order.indexOf(s);
     if (i < 0) return 'Order Placed';
     return 'Step ' + (i + 1) + ' of 5 · ' + (s.charAt(0).toUpperCase() + s.slice(1).replace('_', ' '));
+  },
+  get orderProgressStep() {
+    const order = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered'];
+    const i = order.indexOf(this.orderStatus);
+    return i < 0 ? 1 : i + 1;
   },
   get orderPaymentText() {
     const latest = this.orders.find(order => order.code === this.orderCode) || this.orders[0];
@@ -434,6 +442,11 @@ Alpine.data('dcApp', () => ({
   restoreFromLocation(restoreScroll) {
     const route = this.routeFromLocation();
     this.view = route.view;
+    if (route.view !== 'signup') this.showSignupPassword = false;
+    if (route.view !== 'login') {
+      this.showLoginPassword = false;
+      this.loginNotice = '';
+    }
     const vendorViews = ['vendor-home', 'vendor-profile', 'vendor-menu', 'vendor-queue'];
     const customerViews = ['customer-home', 'shops', 'cart', 'my-orders', 'notifications', 'profile'];
     if (vendorViews.includes(route.view)) this.persistAppMode('vendor');
@@ -481,6 +494,11 @@ Alpine.data('dcApp', () => ({
       };
       if (replace) window.history.replaceState(nextState, '', nextPath);
       else window.history.pushState(nextState, '', nextPath);
+    }
+    if (view !== 'signup') this.showSignupPassword = false;
+    if (view !== 'login') {
+      this.showLoginPassword = false;
+      this.loginNotice = '';
     }
     this.view = view;
     window.requestAnimationFrame(() => {
@@ -605,6 +623,7 @@ Alpine.data('dcApp', () => ({
     }
     this.loading = true;
     this.loginError = '';
+    this.loginNotice = '';
     setTimeout(() => {
       this.loading = false;
       this.token = 'dc_token_' + Math.random().toString(36).slice(2);
