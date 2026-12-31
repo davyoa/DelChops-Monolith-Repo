@@ -4,6 +4,7 @@ Alpine.data('dcApp', () => ({
   view: 'splash',
   dark: false,
   loading: false,
+  apiError: '',
 
   // --- Auth state ---
   user: null,
@@ -24,117 +25,136 @@ Alpine.data('dcApp', () => ({
 
   // --- Cart state ---
   cart: { items: [], vendorId: null, vendorName: '' },
-  deliveryLocation: '',
   paymentMethod: 'momo',
   checkoutError: '',
   showPaymentModal: false,
   pendingPaymentOrder: null,
 
   // --- Order state ---
-  orderCode: 'ORD-84920',
+  orderCode: '',
 
   // --- Order tracker computed ---
   get orderStatus() {
     const latest = this.orders.find(order => order.code === this.orderCode) || this.orders[0];
     return latest ? latest.status : 'pending';
   },
+  get trackingOrder() {
+    return this.orders.find(order => order.code === this.orderCode) || this.orders[0] || null;
+  },
+  get orderHasPickupCode() {
+    return this.trackingOrder?.fulfillmentType === 'pickup' && this.orderStatus === 'ready';
+  },
+  get orderStatusTitle() {
+    const titles = {
+      pending: 'Waiting for shop confirmation',
+      confirmed: 'Shop confirmed your order',
+      preparing: 'Your order is being prepared',
+      ready: 'Your order is ready for pickup',
+      collected: 'Order picked up',
+    };
+    return titles[this.orderStatus] || 'Order status';
+  },
+  get orderStatusMessage() {
+    const messages = {
+      pending: 'The shop will confirm your order shortly.',
+      confirmed: 'The shop has confirmed your order and will start preparing it soon.',
+      preparing: 'The shop is preparing your order.',
+      ready: 'Show your pickup code to the shop when you collect your order.',
+      collected: 'Your order has been collected. Enjoy your meal!',
+    };
+    return messages[this.orderStatus] || 'Check back for an update from the shop.';
+  },
   get orderProgressText() {
-    const order = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered'];
-    const s = this.orderStatus;
-    const i = order.indexOf(s);
-    if (i < 0) return 'Order Placed';
-    return 'Step ' + (i + 1) + ' of 5 · ' + (s.charAt(0).toUpperCase() + s.slice(1).replace('_', ' '));
+    const stages = ['pending', 'confirmed', 'preparing', 'ready', 'collected'];
+    const index = stages.indexOf(this.orderStatus);
+    if (index < 0) return 'Order placed';
+    const labels = {
+      pending: 'Order received',
+      confirmed: 'Shop confirmed',
+      preparing: 'Preparing',
+      ready: 'Ready for pickup',
+      collected: 'Picked up',
+    };
+    return 'Step ' + (index + 1) + ' of 5 · ' + labels[this.orderStatus];
   },
   get orderProgressStep() {
-    const order = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered'];
-    const i = order.indexOf(this.orderStatus);
-    return i < 0 ? 1 : i + 1;
+    const stages = ['pending', 'confirmed', 'preparing', 'ready', 'collected'];
+    const index = stages.indexOf(this.orderStatus);
+    return index < 0 ? 1 : index + 1;
   },
   get orderPaymentText() {
     const latest = this.orders.find(order => order.code === this.orderCode) || this.orders[0];
     if (!latest || latest.payment === 'pending') return 'Payment Pending';
     if (latest.payment === 'failed') return 'Payment Failed';
-    return latest.paymentConfirmed ? 'Payment confirmed by shop' : 'Paid · awaiting shop confirmation';
+    return 'Payment successful';
   },
 
   // --- Profile state ---
-  profileName: 'Michael Owusu',
-  profileEmail: 'michaelowusu@gmail.com',
-  profilePhone: '+233 24 555 0192',
+  profileName: '',
+  profileEmail: '',
+  profilePhone: '',
   interfaceLanguage: 'English',
   mealLanguage: 'English',
   vendorOpen: true,
-  vendorId: 1,
-  vendorProfileDraft: { name: 'Iklina Kitchen', location: 'Central University Cafeteria', phone: '+233 24 555 0101' },
+  vendorProfile: null,
+  ownedMenuItems: [],
+  vendorCategories: ['Meals', 'Quick Meals', 'Snacks', 'Drinks'],
+  vendorProfileDraft: {
+    name: '', description: '', location: '', phone: '', categories: ['Meals'],
+    openingTime: '08:00', closingTime: '20:00', prepMinutes: 20,
+  },
+  vendorSetupRequired: false,
   vendorProfileError: '',
   vendorProfileMessage: '',
   menuFormOpen: false,
   menuFormError: '',
   menuFormMessage: '',
   editingMenuItemId: null,
-  menuItemDraft: { name: '', desc: '', price: '', category: 'Meals', template: 'none', available: true },
+  menuItemDraft: {
+    name: '', desc: '', price: '', category: 'Meals', template: 'none', available: true, customizationGroups: [],
+  },
+  vendorMenuSearch: '',
+  vendorMenuCategory: 'all',
   customizingItem: null,
+  customizationError: '',
   dishBuilder: {
     extraRice: 0, chicken: 0, fish: 0, eggs: 0, sauce: '', sides: [],
     extraSwallow: 0, swallowProtein: 'none', soup: '',
-    drinkFlavor: 'Classic', extraPearls: false, noIce: false,
+    drinkFlavor: 'Classic', extraPearls: false, noIce: false, customSelections: {}, customQuantities: {},
   },
   dishOptionPrices: { rice: 5, chicken: 15, fish: 15, egg: 4, sauce: 3, side: 5, swallow: 4, protein: 12, soup: 5, pearls: 5 },
+  printOrderData: null,
 
   queueTab: 'New / Pending',
   shopSearch: '',
   shopFilter: 'all',
   shopCategory: 'all',
-  favoriteVendorIds: [1, 2],
-  favoriteFoodIds: [101, 201],
-
-  // --- Mock data ---
-  vendors: [
-    { id: 1, name: 'Iklina Kitchen', location: 'Central University Cafeteria', phone: '+233 24 555 0101', active: true, rating: 4.8, categories: ['Meals'], isNew: false },
-    { id: 2, name: 'Check Check City', location: 'Central University Cafeteria', phone: '+233 24 555 0102', active: true, rating: 4.6, categories: ['Meals', 'Snacks'], isNew: false },
-    { id: 3, name: 'Joesam Kitchen', location: 'Central University Cafeteria', phone: '+233 24 555 0103', active: false, rating: 4.4, categories: ['Quick Meals'], isNew: false },
-    { id: 4, name: 'Perfect Kitchen', location: 'Blue Hostel Junction', phone: '+233 24 555 0104', active: true, rating: 4.9, categories: ['Drinks', 'Snacks'], isNew: true },
-  ],
-  menuItems: [
-    { id: 101, vendorId: 1, name: 'Fried Rice Plate', price: 40.00, desc: 'Rice, Fried Chicken, Boiled Egg, Salad & Shito', available: true, category: 'Meals', template: 'rice' },
-    { id: 102, vendorId: 1, name: 'Jollof with Chicken', price: 35.00, desc: 'Smoky party jollof with grilled chicken', available: true, category: 'Meals', template: 'rice' },
-    { id: 103, vendorId: 1, name: 'Waakye & Stew', price: 25.00, desc: 'Rice and beans with stew, egg, and spaghetti', available: false, category: 'Meals', template: 'rice' },
-    { id: 104, vendorId: 1, name: 'Banku & Grilled Fish', price: 38.00, desc: 'Banku served with grilled fish and pepper', available: true, category: 'Meals', template: 'swallow' },
-    { id: 201, vendorId: 2, name: 'Wok-Fried Rice', price: 30.00, desc: 'Freshly wok-fried rice with vegetables', available: true, category: 'Meals', template: 'rice' },
-    { id: 202, vendorId: 2, name: 'Spicy Wings', price: 28.00, desc: 'Crispy spicy chicken wings with dip', available: true, category: 'Snacks', template: 'none' },
-    { id: 401, vendorId: 4, name: 'Classic Milk Tea', price: 18.00, desc: 'Creamy milk tea, shaken fresh to order', available: true, category: 'Drinks', template: 'drink' },
-    { id: 402, vendorId: 4, name: 'Fruit Cooler', price: 14.00, desc: 'Chilled seasonal fruit drink', available: true, category: 'Drinks', template: 'drink' },
-  ],
-  orders: [
-    { code: 'ORD-84920', vendorId: 1, vendor: 'Iklina Kitchen', date: 'Today 12:45 PM', createdAt: Date.now() - 3600000, total: 40.00, status: 'delivered', payment: 'successful', paymentConfirmed: true, paymentMethod: 'Mobile Money', location: 'Male Hostel Block C, Room 304', items: [{ name: 'Fried Rice Plate', qty: 1, price: 40.00 }] },
-    { code: 'ORD-84918', vendorId: 2, vendor: 'Check Check City', date: 'Yesterday 6:20 PM', createdAt: Date.now() - 86400000, total: 30.00, status: 'preparing', payment: 'successful', paymentConfirmed: true, paymentMethod: 'Card', location: 'Female Hostel Annex', items: [{ name: 'Wok-Fried Rice', qty: 1, price: 30.00 }] },
-    { code: 'ORD-84915', vendorId: 4, vendor: 'Perfect Kitchen', date: 'Mon 1:10 PM', createdAt: Date.now() - 3 * 86400000, total: 55.00, status: 'cancelled', payment: 'failed', paymentConfirmed: false, paymentMethod: 'Mobile Money', location: 'North Gate', items: [{ name: 'Jollof with Chicken', qty: 1, price: 55.00 }] },
-  ],
-  vendorOrders: [
-    { code: 'ORD-84920', vendorId: 1, customer: 'Michael Owusu', phone: '+233 24 555 0192', location: 'Male Hostel Block C', items: [{ name: 'Fried Rice Plate', qty: 1, price: 40.00 }], total: 40.00, status: 'delivered', payment: 'successful', paymentConfirmed: true, accepted: true, time: '12:45 PM', createdAt: Date.now() - 3600000 },
-    { code: 'ORD-84918', vendorId: 2, customer: 'Ama Serwaa', phone: '+233 24 555 0193', location: 'Female Hostel Annex', items: [{ name: 'Wok-Fried Rice', qty: 1, price: 30.00 }], total: 30.00, status: 'preparing', payment: 'successful', paymentConfirmed: true, accepted: true, time: '12:10 PM', createdAt: Date.now() - 86400000 },
-  ],
-  adminUsers: [
-    { name: 'Michael Owusu', role: 'customer', active: true },
-    { name: 'Iklina Kitchen', role: 'vendor', active: true },
-    { name: 'Ama Serwaa', role: 'customer', active: true },
-    { name: 'Perfect Kitchen', role: 'vendor', active: false },
-  ],
-  adminOrders: [
-    { code: 'ORD-84920', vendor: 'Iklina Kitchen', customer: 'Michael Owusu', total: 40.00, status: 'delivered', payment: 'successful', ref: 'PAY_99281' },
-    { code: 'ORD-84918', vendor: 'Check Check City', customer: 'Ama Serwaa', total: 30.00, status: 'preparing', payment: 'successful', ref: 'PAY_99280' },
-    { code: 'ORD-84915', vendor: 'Perfect Kitchen', customer: 'Kwame Nkrumah', total: 55.00, status: 'cancelled', payment: 'failed', ref: 'PAY_99279' },
-  ],
-
+  favoriteVendorIds: [],
+  favoriteFoodIds: [],
+  vendors: [],
+  menuItems: [],
+  orders: [],
+  vendorOrders: [],
   selectedVendor: null,
 
   // --- Computed / derived ---
   get vendorMenuItems() {
     const vendorId = this.view === 'vendor-menu' ? this.vendorId : (this.selectedVendor?.id ?? this.vendorId);
-    return this.menuItems.filter(item => item.vendorId === vendorId);
+    const items = this.view === 'vendor-menu' ? this.ownedMenuItems : this.menuItems;
+    return items.filter(item => item.vendorId === vendorId);
+  },
+  get filteredManagedMenuItems() {
+    const query = this.vendorMenuSearch.trim().toLowerCase();
+    return this.vendorMenuItems.filter(item => {
+      const matchesQuery = !query || `${item.name} ${item.desc || ''}`.toLowerCase().includes(query);
+      return matchesQuery && (this.vendorMenuCategory === 'all' || item.category === this.vendorMenuCategory);
+    });
   },
   get managedVendor() {
-    return this.vendors.find(vendor => vendor.id === this.vendorId) || this.vendors[0];
+    return this.vendorProfile;
+  },
+  get vendorId() {
+    return this.vendorProfile?.id ?? null;
   },
   get shopCategoryOptions() {
     const categories = new Set([
@@ -147,8 +167,8 @@ Alpine.data('dcApp', () => ({
     const tabs = {
       'New / Pending': ['pending'],
       'In Kitchen': ['confirmed', 'preparing'],
-      'Out for Delivery': ['out_for_delivery'],
-      'Completed / Cancelled': ['delivered', 'cancelled'],
+      'Ready for Pickup': ['ready'],
+      'Completed': ['collected'],
     };
     return this.vendorOrders.filter(order =>
       order.vendorId === this.vendorId
@@ -171,8 +191,8 @@ Alpine.data('dcApp', () => ({
     return this.vendorOrders.filter(order =>
       order.vendorId === this.vendorId
       && order.payment === 'successful'
-      && (order.status === 'pending' || order.status === 'confirmed' || order.status === 'preparing' || order.status === 'out_for_delivery')
-      && (!order.paymentConfirmed || !order.accepted)
+      && order.status === 'pending'
+      && !order.accepted
     ).length;
   },
   get vendorTodaySales() {
@@ -222,6 +242,22 @@ Alpine.data('dcApp', () => ({
     } else if (item.template === 'drink' && builder.extraPearls) {
       extras += prices.pearls;
     }
+    for (const group of item.customizationGroups || []) {
+      const selected = builder.customSelections[group.id];
+      if (group.type === 'single') {
+        const option = group.options.find(choice => String(choice.id) === String(selected));
+        if (option) extras += Number(option.price) || 0;
+      } else if (group.type === 'multiple') {
+        const selectedIds = Array.isArray(selected) ? selected.map(String) : [];
+        extras += group.options.reduce((total, option) =>
+          selectedIds.includes(String(option.id)) ? total + (Number(option.price) || 0) : total, 0);
+      } else if (group.type === 'quantity') {
+        extras += group.options.reduce((total, option) => {
+          const key = `${group.id}:${option.id}`;
+          return total + this.optionQuantity(builder.customQuantities[key]) * (Number(option.price) || 0);
+        }, 0);
+      }
+    }
     return item.price + extras;
   },
   optionQuantity(value) {
@@ -256,78 +292,124 @@ Alpine.data('dcApp', () => ({
   notifications: [],
 
   // --- Lifecycle ---
-  init() {
+  async init() {
     this.dark = localStorage.getItem('dc_dark') === 'true';
     if (this.dark) document.documentElement.classList.add('dark');
-    const savedCatalog = localStorage.getItem('dc_catalog');
-    if (savedCatalog) {
-      const catalog = JSON.parse(savedCatalog);
-      if (Array.isArray(catalog.vendors) && Array.isArray(catalog.menuItems)) {
-        this.vendors = catalog.vendors;
-        this.menuItems = catalog.menuItems;
-      }
-    }
-    const savedOrders = localStorage.getItem('dc_orders');
-    if (savedOrders) {
-      const saved = JSON.parse(savedOrders);
-      if (Array.isArray(saved.orders) && Array.isArray(saved.vendorOrders)) {
-        this.orders = saved.orders;
-        this.vendorOrders = saved.vendorOrders;
-      }
-    }
-    const saved = localStorage.getItem('dc_user');
-    if (saved) this.user = JSON.parse(saved);
     const savedMode = localStorage.getItem('dc_active_mode');
-    this.appMode = savedMode === 'vendor' || (!savedMode && this.user?.role === 'vendor')
-      ? 'vendor'
-      : 'customer';
-    if (this.user) this.user = { ...this.user, role: this.appMode };
-    const savedFavorites = localStorage.getItem('dc_favorites');
-    if (savedFavorites) {
-      const favorites = JSON.parse(savedFavorites);
-      this.favoriteVendorIds = favorites.vendors || this.favoriteVendorIds;
-      this.favoriteFoodIds = favorites.foods || this.favoriteFoodIds;
-    }
-    const savedToken = localStorage.getItem('dc_token');
-    if (savedToken) this.token = savedToken;
-    const savedProfile = localStorage.getItem('dc_profile');
-    if (savedProfile) {
-      const p = JSON.parse(savedProfile);
-      this.profileName = p.name || this.profileName;
-      this.profileEmail = p.email || this.profileEmail;
-      this.profilePhone = p.phone || this.profilePhone;
-      this.interfaceLanguage = p.interfaceLanguage || this.interfaceLanguage;
-      this.mealLanguage = p.mealLanguage || this.mealLanguage;
-      if (this.user) {
-        this.user = {
-          ...this.user,
-          name: this.profileName,
-          email: this.profileEmail,
-          phone: this.profilePhone,
-        };
-      }
-    }
-    const savedNotifications = localStorage.getItem('dc_notifications');
-    if (savedNotifications) this.notifications = JSON.parse(savedNotifications);
-    const managedVendor = this.managedVendor;
-    if (managedVendor) {
-      this.vendorProfileDraft = {
-        name: managedVendor.name,
-        location: managedVendor.location,
-        phone: managedVendor.phone,
-      };
-      this.vendorOpen = managedVendor.active;
-    }
-    if (this.token && !this.user) {
-      this.user = { name: 'Michael Owusu', email: 'michaelowusu@gmail.com', role: 'customer', phone: '+233 24 555 0192', isActive: true, emailVerified: true };
-      localStorage.setItem('dc_user', JSON.stringify(this.user));
-    }
-    localStorage.setItem('dc_active_mode', this.appMode);
+    this.appMode = savedMode === 'vendor' ? 'vendor' : 'customer';
+    this.interfaceLanguage = localStorage.getItem('dc_interface_language') || 'English';
+    this.mealLanguage = localStorage.getItem('dc_meal_language') || 'English';
     window.addEventListener('resize', () => {
       window.requestAnimationFrame(() => this.updateScrollFades());
     });
+    try {
+      await this.loadAppData();
+    } catch (error) {
+      this.apiError = error.message;
+    }
+    window.setInterval(() => this.refreshActiveData(), 15000);
     this.initializeRouting();
     this.refreshIcons();
+  },
+  async apiRequest(path, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    let body = options.body;
+    if (body !== undefined && typeof body !== 'string') {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify(body);
+    }
+    const response = await fetch(`/api${path}`, {
+      ...options,
+      body,
+      headers,
+      credentials: 'same-origin',
+    });
+    let payload = null;
+    if (response.status !== 204) {
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('The server returned an unexpected response.');
+      }
+      payload = await response.json();
+    }
+    if (!response.ok) {
+      const error = new Error(payload?.error || 'The request could not be completed.');
+      error.status = response.status;
+      error.code = payload?.code || 'REQUEST_FAILED';
+      throw error;
+    }
+    this.apiError = '';
+    return payload;
+  },
+  async loadAppData() {
+    const account = await this.apiRequest('/auth/me');
+    this.user = account.user;
+    this.vendorProfile = account.shop;
+    this.profileName = this.user?.name || '';
+    this.profileEmail = this.user?.email || '';
+    this.profilePhone = this.user?.phone || '';
+
+    const [shops, menu] = await Promise.all([
+      this.apiRequest('/shops'),
+      this.apiRequest('/menu-items'),
+    ]);
+    this.vendors = shops.shops;
+    this.menuItems = menu.items;
+    await this.loadPrivateData();
+  },
+  async loadPrivateData() {
+    if (!this.user) {
+      this.favoriteVendorIds = [];
+      this.favoriteFoodIds = [];
+      this.orders = [];
+      this.vendorOrders = [];
+      this.notifications = [];
+      this.ownedMenuItems = [];
+      this.vendorProfile = null;
+      this.vendorSetupRequired = false;
+      return;
+    }
+    const [favorites, orders, notifications] = await Promise.all([
+      this.apiRequest('/favorites'),
+      this.apiRequest('/orders'),
+      this.apiRequest('/notifications'),
+    ]);
+    this.favoriteVendorIds = favorites.vendorIds;
+    this.favoriteFoodIds = favorites.foodIds;
+    this.orders = orders.orders;
+    this.notifications = notifications.notifications;
+    this.vendorSetupRequired = this.appMode === 'vendor' && !this.vendorProfile;
+    if (this.vendorProfile) {
+      const [menu, vendorOrders] = await Promise.all([
+        this.apiRequest('/vendor/menu'),
+        this.apiRequest('/vendor/orders'),
+      ]);
+      this.ownedMenuItems = menu.items;
+      this.vendorOrders = vendorOrders.orders;
+      this.vendorProfileDraft = this.getVendorProfileDraft(this.vendorProfile);
+      this.vendorOpen = this.vendorProfile.active;
+    } else {
+      this.ownedMenuItems = [];
+      this.vendorOrders = [];
+      this.setVendorScreenDefaults();
+    }
+  },
+  async refreshActiveData() {
+    if (!this.user) return;
+    try {
+      const [orders, notifications] = await Promise.all([
+        this.apiRequest('/orders'),
+        this.apiRequest('/notifications'),
+      ]);
+      this.orders = orders.orders;
+      this.notifications = notifications.notifications;
+      if (this.vendorProfile) {
+        const vendorOrders = await this.apiRequest('/vendor/orders');
+        this.vendorOrders = vendorOrders.orders;
+      }
+    } catch (error) {
+      this.apiError = error.message;
+    }
   },
   updateScrollFade(element) {
     const maxScroll = element.scrollWidth - element.clientWidth;
@@ -360,8 +442,6 @@ Alpine.data('dcApp', () => ({
       'vendor-home': '/vendor/home',
       'vendor-menu': '/vendor/menu',
       'vendor-queue': '/vendor/queue',
-      'admin-users': '/admin/users',
-      'admin-orders': '/admin/orders',
     };
     if (view === 'storefront') {
       return this.selectedVendor ? `/shops/${this.selectedVendor.id}` : '/shops';
@@ -410,8 +490,6 @@ Alpine.data('dcApp', () => ({
       '/vendor/home': 'vendor-home',
       '/vendor/menu': 'vendor-menu',
       '/vendor/queue': 'vendor-queue',
-      '/admin/users': 'admin-users',
-      '/admin/orders': 'admin-orders',
     };
     const view = routes[pathname];
     if (!view) {
@@ -441,13 +519,22 @@ Alpine.data('dcApp', () => ({
   },
   restoreFromLocation(restoreScroll) {
     const route = this.routeFromLocation();
+    const vendorViews = ['vendor-home', 'vendor-profile', 'vendor-menu', 'vendor-queue'];
+    if (vendorViews.includes(route.view) && !this.managedVendor && route.view !== 'vendor-profile') {
+      route.view = 'vendor-profile';
+      route.canonicalPath = '/vendor/profile';
+      this.vendorSetupRequired = true;
+      this.setVendorScreenDefaults();
+    } else if (route.view === 'vendor-profile') {
+      this.vendorSetupRequired = !this.managedVendor;
+      this.setVendorScreenDefaults();
+    }
     this.view = route.view;
     if (route.view !== 'signup') this.showSignupPassword = false;
     if (route.view !== 'login') {
       this.showLoginPassword = false;
       this.loginNotice = '';
     }
-    const vendorViews = ['vendor-home', 'vendor-profile', 'vendor-menu', 'vendor-queue'];
     const customerViews = ['customer-home', 'shops', 'cart', 'my-orders', 'notifications', 'profile'];
     if (vendorViews.includes(route.view)) this.persistAppMode('vendor');
     else if (customerViews.includes(route.view)) this.persistAppMode('customer');
@@ -508,6 +595,10 @@ Alpine.data('dcApp', () => ({
     });
   },
   goBack() {
+    if (this.vendorSetupRequired && !this.managedVendor) {
+      this.setAppMode('customer');
+      return;
+    }
     const state = window.history.state;
     if (state?.dcChops === true && state.index > 0) {
       window.history.back();
@@ -515,7 +606,9 @@ Alpine.data('dcApp', () => ({
     }
     const fallbackView = !this.user
       ? 'splash'
-      : this.appMode === 'vendor' ? 'vendor-home' : 'customer-home';
+      : this.appMode === 'vendor'
+        ? (this.managedVendor ? 'vendor-home' : 'vendor-profile')
+        : 'customer-home';
     this.setView(fallbackView, { replace: true });
   },
   syncShopRoute() {
@@ -532,39 +625,51 @@ Alpine.data('dcApp', () => ({
     if (!this.selectedVendor) return;
     this.setView('storefront');
   },
-  syncCatalog() {
-    localStorage.setItem('dc_catalog', JSON.stringify({ vendors: this.vendors, menuItems: this.menuItems }));
+  async toggleFavoriteVendor(id) {
+    if (!this.user) {
+      this.setView('login');
+      this.loginNotice = 'Sign in to save favourite shops.';
+      return;
+    }
+    const favorite = !this.favoriteVendorIds.includes(id);
+    try {
+      await this.apiRequest(`/favorites/vendors/${id}`, { method: 'PUT', body: { favorite } });
+      this.favoriteVendorIds = favorite
+        ? [...this.favoriteVendorIds, id]
+        : this.favoriteVendorIds.filter(favoriteId => favoriteId !== id);
+    } catch (error) {
+      this.apiError = error.message;
+    }
   },
-  syncOrders() {
-    localStorage.setItem('dc_orders', JSON.stringify({ orders: this.orders, vendorOrders: this.vendorOrders }));
-  },
-  saveFavorites() {
-    localStorage.setItem('dc_favorites', JSON.stringify({
-      vendors: this.favoriteVendorIds,
-      foods: this.favoriteFoodIds,
-    }));
-  },
-  toggleFavoriteVendor(id) {
-    this.favoriteVendorIds = this.favoriteVendorIds.includes(id)
-      ? this.favoriteVendorIds.filter(favoriteId => favoriteId !== id)
-      : [...this.favoriteVendorIds, id];
-    this.saveFavorites();
-  },
-  toggleFavoriteFood(id) {
-    this.favoriteFoodIds = this.favoriteFoodIds.includes(id)
-      ? this.favoriteFoodIds.filter(favoriteId => favoriteId !== id)
-      : [...this.favoriteFoodIds, id];
-    this.saveFavorites();
+  async toggleFavoriteFood(id) {
+    if (!this.user) {
+      this.setView('login');
+      this.loginNotice = 'Sign in to save favourite dishes.';
+      return;
+    }
+    const favorite = !this.favoriteFoodIds.includes(id);
+    try {
+      await this.apiRequest(`/favorites/menu-items/${id}`, { method: 'PUT', body: { favorite } });
+      this.favoriteFoodIds = favorite
+        ? [...this.favoriteFoodIds, id]
+        : this.favoriteFoodIds.filter(favoriteId => favoriteId !== id);
+    } catch (error) {
+      this.apiError = error.message;
+    }
   },
   addMenuItemToCart(item) {
     this.addToCart(item);
   },
+  hasCustomizations(item) {
+    return Boolean(item && ((item.template && item.template !== 'none') || item.customizationGroups?.length));
+  },
   openDishCustomizer(item) {
     this.customizingItem = item;
+    this.customizationError = '';
     this.dishBuilder = {
       extraRice: 0, chicken: 0, fish: 0, eggs: 0, sauce: '', sides: [],
       extraSwallow: 0, swallowProtein: 'none', soup: '',
-      drinkFlavor: 'Classic', extraPearls: false, noIce: false,
+      drinkFlavor: 'Classic', extraPearls: false, noIce: false, customSelections: {}, customQuantities: {},
     };
   },
   adjustDishQuantity(option, change) {
@@ -583,9 +688,57 @@ Alpine.data('dcApp', () => ({
       ? this.dishBuilder.sides.filter(item => item !== side)
       : [...this.dishBuilder.sides, side];
   },
+  selectCustomOption(group, option) {
+    const current = this.dishBuilder.customSelections[group.id];
+    if (option === null && group.required) return;
+    this.dishBuilder.customSelections[group.id] = option === null
+      ? null
+      : !group.required && String(current) === String(option.id) ? null : option.id;
+    this.customizationError = '';
+  },
+  toggleCustomOption(group, option) {
+    const current = Array.isArray(this.dishBuilder.customSelections[group.id])
+      ? this.dishBuilder.customSelections[group.id].map(String)
+      : [];
+    const optionId = String(option.id);
+    this.dishBuilder.customSelections[group.id] = current.includes(optionId)
+      ? current.filter(id => id !== optionId)
+      : [...current, optionId];
+    this.customizationError = '';
+  },
+  customOptionSelected(group, option) {
+    const selected = this.dishBuilder.customSelections[group.id];
+    return group.type === 'single'
+      ? String(selected) === String(option.id)
+      : Array.isArray(selected) && selected.map(String).includes(String(option.id));
+  },
+  customOptionQuantity(group, option) {
+    return this.optionQuantity(this.dishBuilder.customQuantities[`${group.id}:${option.id}`]);
+  },
+  adjustCustomOptionQuantity(group, option, change) {
+    const key = `${group.id}:${option.id}`;
+    this.dishBuilder.customQuantities[key] = Math.max(
+      0,
+      Math.min(5, this.customOptionQuantity(group, option) + change),
+    );
+    this.customizationError = '';
+  },
+  requiredCustomizationsSelected(item) {
+    return (item.customizationGroups || []).every(group => {
+      if (!group.required) return true;
+      const selection = this.dishBuilder.customSelections[group.id];
+      if (group.type === 'single') return selection !== undefined && selection !== null && selection !== '';
+      if (group.type === 'multiple') return Array.isArray(selection) && selection.length > 0;
+      return group.options.some(option => this.customOptionQuantity(group, option) > 0);
+    });
+  },
   addCustomizedDish() {
     if (!this.customizingItem) return;
     const item = this.customizingItem;
+    if (!this.requiredCustomizationsSelected(item)) {
+      this.customizationError = 'Choose an option for each required section.';
+      return;
+    }
     const builder = this.dishBuilder;
     const summary = [];
     if (item.template === 'rice') {
@@ -604,19 +757,77 @@ Alpine.data('dcApp', () => ({
       if (builder.extraPearls) summary.push('extra pearls');
       if (builder.noIce) summary.push('no ice');
     }
+    for (const group of item.customizationGroups || []) {
+      const selected = builder.customSelections[group.id];
+      if (group.type === 'single') {
+        const option = group.options.find(choice => String(choice.id) === String(selected));
+        if (option) summary.push(`${group.name}: ${option.name}`);
+      } else if (group.type === 'multiple') {
+        const selectedIds = Array.isArray(selected) ? selected.map(String) : [];
+        for (const option of group.options) {
+          if (selectedIds.includes(String(option.id))) summary.push(`${group.name}: ${option.name}`);
+        }
+      } else if (group.type === 'quantity') {
+        for (const option of group.options) {
+          const quantity = this.customOptionQuantity(group, option);
+          if (quantity) summary.push(`${group.name}: ${quantity} × ${option.name}`);
+        }
+      }
+    }
+    const templateSelections = item.template === 'rice'
+      ? {
+        extraRice: this.optionQuantity(builder.extraRice),
+        chicken: this.optionQuantity(builder.chicken),
+        fish: this.optionQuantity(builder.fish),
+        eggs: this.optionQuantity(builder.eggs),
+        sauce: builder.sauce,
+        sides: [...builder.sides],
+      }
+      : item.template === 'swallow'
+        ? {
+          extraSwallow: this.optionQuantity(builder.extraSwallow),
+          swallowProtein: builder.swallowProtein,
+          soup: builder.soup,
+        }
+        : item.template === 'drink'
+          ? {
+            drinkFlavor: builder.drinkFlavor,
+            extraPearls: Boolean(builder.extraPearls),
+            noIce: Boolean(builder.noIce),
+          }
+          : {};
+    const customSelections = {};
+    for (const group of item.customizationGroups || []) {
+      if (group.type === 'quantity') {
+        customSelections[group.id] = Object.fromEntries(group.options.map(option => [
+          String(option.id),
+          this.customOptionQuantity(group, option),
+        ]));
+      } else if (group.type === 'multiple') {
+        customSelections[group.id] = builder.customSelections[group.id] || [];
+      } else {
+        customSelections[group.id] = builder.customSelections[group.id] ?? null;
+      }
+    }
     const added = this.addToCart({
       ...item,
       id: `${item.id}-${Date.now()}`,
+      menuItemId: item.id,
       cartKey: `custom-${item.id}-${Date.now()}`,
       name: item.name,
       price: this.dishBuilderTotal,
       addonsSummary: summary.join(', '),
+      templateSelections,
+      customSelections,
     });
-    if (added) this.customizingItem = null;
+    if (added) {
+      this.customizingItem = null;
+      this.customizationError = '';
+    }
   },
 
   // --- Auth ---
-  doLogin() {
+  async doLogin() {
     if (!this.loginEmail || !this.loginPassword) {
       this.loginError = 'Please enter email and password';
       return;
@@ -624,119 +835,274 @@ Alpine.data('dcApp', () => ({
     this.loading = true;
     this.loginError = '';
     this.loginNotice = '';
-    setTimeout(() => {
+    try {
+      const account = await this.apiRequest('/auth/login', {
+        method: 'POST',
+        body: { email: this.loginEmail, password: this.loginPassword },
+      });
+      this.user = account.user;
+      this.vendorProfile = account.shop;
+      this.profileName = this.user.name;
+      this.profileEmail = this.user.email;
+      this.profilePhone = this.user.phone;
+      await this.loadPrivateData();
+      if (this.appMode === 'vendor') {
+        this.vendorSetupRequired = !this.managedVendor;
+        this.setVendorScreenDefaults();
+      }
+      const nextView = this.appMode === 'vendor'
+        ? (this.vendorSetupRequired ? 'vendor-profile' : 'vendor-home')
+        : 'customer-home';
+      this.setView(nextView, { replace: true });
+    } catch (error) {
+      this.loginError = error.message;
+    } finally {
       this.loading = false;
-      this.token = 'dc_token_' + Math.random().toString(36).slice(2);
-      this.user = { name: 'Michael Owusu', email: this.loginEmail, role: this.appMode, phone: '+233 24 555 0192', isActive: true, emailVerified: true };
-      localStorage.setItem('dc_token', this.token);
-      localStorage.setItem('dc_user', JSON.stringify(this.user));
-      if (this.appMode === 'vendor') this.setVendorScreenDefaults();
-      this.setView(this.appMode === 'vendor' ? 'vendor-home' : 'customer-home', { replace: true });
-    }, 800);
+    }
   },
-  handleSignup() {
+  async handleSignup() {
     if (!this.signupEmail || !this.signupPassword) {
       this.signupError = 'Please enter email and password';
       return;
     }
     this.loading = true;
     this.signupError = '';
-    setTimeout(() => {
-      this.loading = false;
+    try {
+      const account = await this.apiRequest('/auth/signup', {
+        method: 'POST',
+        body: {
+          firstName: this.signupFirstName,
+          lastName: this.signupLastName,
+          email: this.signupEmail,
+          password: this.signupPassword,
+          phone: this.signupPhone ? `+233 ${this.signupPhone}` : '',
+        },
+      });
       this.appMode = 'customer';
       localStorage.setItem('dc_active_mode', this.appMode);
-      this.user = { name: this.signupFirstName + ' ' + this.signupLastName, email: this.signupEmail, role: this.appMode, phone: this.signupPhone || '+233 24 555 0192', isActive: true, emailVerified: false };
+      this.user = account.user;
+      this.vendorProfile = null;
       this.profileName = this.user.name;
       this.profileEmail = this.user.email;
       this.profilePhone = this.user.phone;
-      localStorage.setItem('dc_user', JSON.stringify(this.user));
+      await this.loadPrivateData();
       this.setView('customer-home', { replace: true });
-    }, 800);
-  },
-  saveProfile() {
-    if (this.user) {
-      this.user = {
-        ...this.user,
-        name: this.profileName,
-        email: this.profileEmail,
-        phone: this.profilePhone,
-      };
-      localStorage.setItem('dc_user', JSON.stringify(this.user));
+    } catch (error) {
+      this.signupError = error.message;
+    } finally {
+      this.loading = false;
     }
-    localStorage.setItem('dc_profile', JSON.stringify({
-      name: this.profileName,
-      email: this.profileEmail,
-      phone: this.profilePhone,
-      interfaceLanguage: this.interfaceLanguage,
-      mealLanguage: this.mealLanguage,
-}));
+  },
+  async saveProfile() {
+    if (!this.user) return;
+    try {
+      const account = await this.apiRequest('/me/profile', {
+        method: 'PATCH',
+        body: {
+          name: this.profileName,
+          email: this.profileEmail,
+          phone: this.profilePhone,
+        },
+      });
+      this.user = account.user;
+      this.profileName = this.user.name;
+      this.profileEmail = this.user.email;
+      this.profilePhone = this.user.phone;
+      localStorage.setItem('dc_interface_language', this.interfaceLanguage);
+      localStorage.setItem('dc_meal_language', this.mealLanguage);
+    } catch (error) {
+      this.apiError = error.message;
+    }
   },
   setAppMode(mode) {
     if (mode !== 'customer' && mode !== 'vendor') return;
+    if (!this.user) {
+      this.setView('login');
+      this.loginNotice = 'Sign in to switch workspaces.';
+      return;
+    }
     this.persistAppMode(mode);
-    const view = mode === 'vendor' ? 'vendor-home' : 'customer-home';
-    if (mode === 'vendor') this.setVendorScreenDefaults();
-    this.setView(view, { replace: true });
+    if (mode === 'vendor') {
+      this.vendorSetupRequired = !this.managedVendor;
+      this.setVendorScreenDefaults();
+      this.setView(this.vendorSetupRequired ? 'vendor-profile' : 'vendor-home', { replace: true });
+      return;
+    }
+    this.vendorSetupRequired = false;
+    this.setView('customer-home', { replace: true });
   },
   persistAppMode(mode) {
     this.appMode = mode;
     localStorage.setItem('dc_active_mode', mode);
-    if (this.user) {
-      this.user = { ...this.user, role: mode };
-      localStorage.setItem('dc_user', JSON.stringify(this.user));
-    }
+  },
+  getVendorProfileDraft(vendor = this.managedVendor) {
+    return {
+      name: vendor?.name || '',
+      description: vendor?.description || '',
+      location: vendor?.location || '',
+      phone: vendor?.phone || '',
+      categories: vendor?.categories?.length ? [...vendor.categories] : ['Meals'],
+      openingTime: vendor?.openingTime || '08:00',
+      closingTime: vendor?.closingTime || '20:00',
+      prepMinutes: Number(vendor?.prepMinutes) || 20,
+    };
   },
   setVendorScreenDefaults() {
     const vendor = this.managedVendor;
-    if (!vendor) return;
-    this.vendorProfileDraft = { name: vendor.name, location: vendor.location, phone: vendor.phone };
-    this.vendorOpen = vendor.active;
+    this.vendorProfileDraft = {
+      ...this.getVendorProfileDraft(vendor),
+      phone: vendor?.phone || this.profilePhone || '',
+    };
+    this.vendorOpen = vendor ? vendor.active : true;
   },
-  saveVendorProfile() {
+  toggleVendorCategory(category) {
+    const categories = this.vendorProfileDraft.categories || [];
+    this.vendorProfileDraft.categories = categories.includes(category)
+      ? categories.filter(value => value !== category)
+      : [...categories, category];
+    this.vendorProfileError = '';
+  },
+  async saveVendorProfile() {
     const vendor = this.managedVendor;
     const name = this.vendorProfileDraft.name.trim();
+    const description = this.vendorProfileDraft.description.trim();
     const location = this.vendorProfileDraft.location.trim();
     const phone = this.vendorProfileDraft.phone.trim();
-    if (!vendor || !name || !location || !phone) {
+    const categories = (this.vendorProfileDraft.categories || []).filter(category => this.vendorCategories.includes(category));
+    const openingTime = this.vendorProfileDraft.openingTime;
+    const closingTime = this.vendorProfileDraft.closingTime;
+    const prepMinutes = Number(this.vendorProfileDraft.prepMinutes);
+    if (!this.user?.email) {
+      this.vendorProfileError = 'Sign in before setting up a shop.';
+      this.vendorProfileMessage = '';
+      return;
+    }
+    if (!name || !location || !phone) {
       this.vendorProfileError = 'Enter a store name, location, and phone number.';
       this.vendorProfileMessage = '';
       return;
     }
-    vendor.name = name;
-    vendor.location = location;
-    vendor.phone = phone;
-    vendor.active = this.vendorOpen;
-    this.vendorProfileDraft = { name, location, phone };
-    this.vendorProfileError = '';
-    this.vendorProfileMessage = 'Store details saved.';
-    this.syncCatalog();
+    if (categories.length === 0 || !openingTime || !closingTime || ![10, 15, 20, 30, 45, 60].includes(prepMinutes)) {
+      this.vendorProfileError = 'Choose at least one category, daily opening hours, and a preparation estimate.';
+      this.vendorProfileMessage = '';
+      return;
+    }
+    const profileValues = { name, description, location, phone, categories, openingTime, closingTime, prepMinutes, isOpen: vendor ? this.vendorOpen : true };
+    try {
+      const response = await this.apiRequest('/vendor/shop', { method: 'PUT', body: profileValues });
+      this.vendorProfile = response.shop;
+      this.vendors = [
+        response.shop,
+        ...this.vendors.filter(item => item.id !== response.shop.id),
+      ];
+      this.vendorProfileDraft = this.getVendorProfileDraft(response.shop);
+      this.vendorOpen = response.shop.active;
+      this.vendorProfileError = '';
+      this.vendorProfileMessage = 'Store details saved.';
+      this.vendorSetupRequired = false;
+      await this.loadPrivateData();
+      if (!vendor) this.setView('vendor-home', { replace: true });
+    } catch (error) {
+      this.vendorProfileError = error.message;
+      this.vendorProfileMessage = '';
+    }
   },
-  toggleStoreOpen() {
-    this.vendorOpen = !this.vendorOpen;
-    if (this.managedVendor) {
-      this.managedVendor.active = this.vendorOpen;
-      this.syncCatalog();
+  async toggleStoreOpen() {
+    if (!this.managedVendor) return;
+    const nextOpen = !this.vendorOpen;
+    try {
+      const response = await this.apiRequest('/vendor/shop/open', {
+        method: 'PATCH',
+        body: { open: nextOpen },
+      });
+      this.vendorProfile = response.shop;
+      this.vendorOpen = response.shop.active;
+      this.vendors = this.vendors.map(item => item.id === response.shop.id ? response.shop : item);
+    } catch (error) {
+      this.apiError = error.message;
     }
   },
   openMenuForm(item = null) {
     this.editingMenuItemId = item?.id ?? null;
     this.menuItemDraft = item
-      ? { name: item.name, desc: item.desc, price: item.price, category: item.category || 'Meals', template: item.template || 'none', available: item.available }
-      : { name: '', desc: '', price: '', category: 'Meals', template: 'none', available: true };
+      ? {
+        name: item.name,
+        desc: item.desc || '',
+        price: item.price,
+        category: item.category || 'Meals',
+        template: item.template || 'none',
+        available: item.available,
+        customizationGroups: this.cloneCustomizationGroups(item.customizationGroups),
+      }
+      : { name: '', desc: '', price: '', category: 'Meals', template: 'none', available: true, customizationGroups: [] };
     this.menuFormError = '';
     this.menuFormMessage = '';
     this.menuFormOpen = true;
+  },
+  newCustomizationId(prefix) {
+    return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  },
+  cloneCustomizationGroups(groups) {
+    if (!Array.isArray(groups)) return [];
+    return groups.map((group, index) => ({
+      id: group.id || `group-${index}`,
+      name: String(group.name || ''),
+      type: ['single', 'multiple', 'quantity'].includes(group.type) ? group.type : 'multiple',
+      required: Boolean(group.required),
+      options: (Array.isArray(group.options) ? group.options : []).map((option, optionIndex) => ({
+        id: option.id || `option-${index}-${optionIndex}`,
+        name: String(option.name || ''),
+        price: Number(option.price) || 0,
+      })),
+    }));
+  },
+  addCustomizationGroup() {
+    this.menuItemDraft.customizationGroups.push({
+      id: this.newCustomizationId('group'),
+      name: '',
+      type: 'multiple',
+      required: false,
+      options: [{ id: this.newCustomizationId('option'), name: '', price: 0 }],
+    });
+    this.menuFormError = '';
+  },
+  removeCustomizationGroup(index) {
+    this.menuItemDraft.customizationGroups.splice(index, 1);
+  },
+  addCustomizationOption(group) {
+    group.options.push({ id: this.newCustomizationId('option'), name: '', price: 0 });
+    this.menuFormError = '';
+  },
+  removeCustomizationOption(group, index) {
+    group.options.splice(index, 1);
   },
   closeMenuForm() {
     this.menuFormOpen = false;
     this.menuFormError = '';
   },
-  saveMenuItem() {
+  async saveMenuItem() {
     const name = this.menuItemDraft.name.trim();
     const desc = this.menuItemDraft.desc.trim();
     const price = Number(this.menuItemDraft.price);
     if (!name || !desc || !Number.isFinite(price) || price <= 0) {
       this.menuFormError = 'Add a name, description, and price greater than zero.';
+      return;
+    }
+    const customizationGroups = this.menuItemDraft.customizationGroups.map(group => ({
+      ...group,
+      name: group.name.trim(),
+      options: group.options.map(option => ({
+        ...option,
+        name: option.name.trim(),
+        price: Number(option.price),
+      })),
+    }));
+    if (customizationGroups.some(group =>
+      !group.name
+      || group.options.length === 0
+      || group.options.some(option => !option.name || !Number.isFinite(option.price) || option.price < 0)
+    )) {
+      this.menuFormError = 'Give each option group a name and add-ons with a valid name and price.';
       return;
     }
     const values = {
@@ -746,40 +1112,72 @@ Alpine.data('dcApp', () => ({
       category: this.menuItemDraft.category,
       template: this.menuItemDraft.template,
       available: Boolean(this.menuItemDraft.available),
+      customizationGroups,
     };
-    if (this.editingMenuItemId !== null) {
-      const item = this.menuItems.find(menuItem => menuItem.id === this.editingMenuItemId);
-      if (!item) {
-        this.menuFormError = 'This menu item no longer exists. Close the form and try again.';
-        return;
-      }
-      Object.assign(item, values);
-    } else {
-      this.menuItems.push({ id: Date.now(), vendorId: this.vendorId, ...values });
+    try {
+      const response = this.editingMenuItemId !== null
+        ? await this.apiRequest(`/vendor/menu/${this.editingMenuItemId}`, { method: 'PUT', body: values })
+        : await this.apiRequest('/vendor/menu', { method: 'POST', body: values });
+      const savedItem = response.item;
+      this.ownedMenuItems = [
+        savedItem,
+        ...this.ownedMenuItems.filter(item => item.id !== savedItem.id),
+      ];
+      this.menuItems = [
+        ...this.menuItems.filter(item => item.id !== savedItem.id),
+        ...(savedItem.available ? [savedItem] : []),
+      ];
+      this.menuFormOpen = false;
+      this.menuFormError = '';
+      this.menuFormMessage = 'Menu saved.';
+      this.refreshIcons();
+    } catch (error) {
+      this.menuFormError = error.message;
     }
-    this.syncCatalog();
-    this.menuFormOpen = false;
-    this.menuFormError = '';
-    this.menuFormMessage = 'Menu saved.';
-    this.refreshIcons();
   },
-  deleteMenuItem(id) {
+  async deleteMenuItem(id) {
     if (!confirm('Remove this item from your menu?')) return;
-    this.menuItems = this.menuItems.filter(item => item.id !== id);
-    this.favoriteFoodIds = this.favoriteFoodIds.filter(favoriteId => favoriteId !== id);
-    this.saveFavorites();
-    this.syncCatalog();
+    try {
+      await this.apiRequest(`/vendor/menu/${id}`, { method: 'DELETE' });
+      this.ownedMenuItems = this.ownedMenuItems.filter(item => item.id !== id);
+      this.menuItems = this.menuItems.filter(item => item.id !== id);
+      this.favoriteFoodIds = this.favoriteFoodIds.filter(favoriteId => favoriteId !== id);
+    } catch (error) {
+      this.apiError = error.message;
+    }
   },
-  toggleMenuItemAvailability(item) {
-    item.available = !item.available;
-    this.syncCatalog();
+  async toggleMenuItemAvailability(item) {
+    const available = !item.available;
+    try {
+      const response = await this.apiRequest(`/vendor/menu/${item.id}/availability`, {
+        method: 'PATCH',
+        body: { available },
+      });
+      this.ownedMenuItems = this.ownedMenuItems.map(value => value.id === item.id ? response.item : value);
+      this.menuItems = [
+        ...this.menuItems.filter(value => value.id !== item.id),
+        ...(response.item.available ? [response.item] : []),
+      ];
+    } catch (error) {
+      this.apiError = error.message;
+    }
   },
-  logout() {
-    this.token = null; this.user = null;
-    localStorage.removeItem('dc_token'); localStorage.removeItem('dc_user');
-    this.appMode = 'customer';
-    localStorage.setItem('dc_active_mode', this.appMode);
-    this.setView('splash', { replace: true });
+  async logout() {
+    try {
+      await this.apiRequest('/auth/logout', { method: 'POST' });
+      this.user = null;
+      this.vendorProfile = null;
+      this.orders = [];
+      this.vendorOrders = [];
+      this.notifications = [];
+      this.favoriteVendorIds = [];
+      this.favoriteFoodIds = [];
+      this.ownedMenuItems = [];
+      this.persistAppMode('customer');
+      this.setView('splash', { replace: true });
+    } catch (error) {
+      this.apiError = error.message;
+    }
   },
   toggleDark() {
     this.dark = !this.dark;
@@ -813,7 +1211,10 @@ Alpine.data('dcApp', () => ({
     const key = item.cartKey || item.id;
     const existing = this.cart.items.find(i => (i.cartKey || i.id) === key);
     if (existing) existing.qty++;
-    else this.cart.items.push(Object.assign({}, item, { qty: 1 }));
+    else this.cart.items.push(Object.assign({}, item, {
+      menuItemId: item.menuItemId ?? item.id,
+      qty: 1,
+    }));
     this.setView('cart');
     return true;
   },
@@ -828,63 +1229,37 @@ Alpine.data('dcApp', () => ({
   },
 
   // --- Order flow ---
-  saveNotifications() {
-    localStorage.setItem('dc_notifications', JSON.stringify(this.notifications));
-  },
-  addOrderNotification(order, status) {
-    const updates = {
-      payment_confirmed: {
-        title: 'Payment confirmed',
-        message: `${order.vendor} confirmed payment for your order.`,
-      },
-      confirmed: {
-        title: 'Order confirmed',
-        message: `${order.vendor} confirmed your order and is getting it ready.`,
-      },
-      preparing: {
-        title: 'Your order is being prepared',
-        message: `${order.vendor} has started preparing your order.`,
-      },
-      out_for_delivery: {
-        title: 'Your order is on the way',
-        message: `${order.vendor} has sent your order for delivery.`,
-      },
-      delivered: {
-        title: 'Order delivered',
-        message: `Your order from ${order.vendor} has been delivered.`,
-      },
-    };
-    const update = updates[status];
-    if (!update) return;
-
-    this.notifications.unshift({
-      id: `${order.code}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      orderCode: order.code,
-      vendor: order.vendor,
-      title: update.title,
-      message: update.message,
-      timestamp: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
-      read: false,
-    });
-    this.saveNotifications();
-  },
-  markAllNotificationsRead() {
-    this.notifications.forEach(notification => { notification.read = true; });
-    this.saveNotifications();
-  },
-  openOrderNotification(notification) {
-    notification.read = true;
-    this.saveNotifications();
-    if (this.orders.some(order => order.code === notification.orderCode)) {
-      this.orderCode = notification.orderCode;
-      this.setView('order-tracker');
-      return;
+  async markAllNotificationsRead() {
+    try {
+      await this.apiRequest('/notifications/read-all', { method: 'PATCH' });
+      this.notifications = this.notifications.map(notification => ({ ...notification, read: true }));
+    } catch (error) {
+      this.apiError = error.message;
     }
-    this.setView('my-orders');
+  },
+  async openOrderNotification(notification) {
+    try {
+      await this.apiRequest(`/notifications/${notification.id}/read`, { method: 'PATCH' });
+      notification.read = true;
+      if (this.orders.some(order => order.code === notification.orderCode)) {
+        this.orderCode = notification.orderCode;
+        this.setView('order-tracker');
+        return;
+      }
+      this.setView('my-orders');
+    } catch (error) {
+      this.apiError = error.message;
+    }
   },
   startPayment() {
     if (this.cart.items.length === 0) {
       this.checkoutError = 'Your basket is empty. Add some items before placing an order.';
+      return;
+    }
+    if (!this.user) {
+      this.checkoutError = 'Sign in before placing an order.';
+      this.setView('login');
+      this.loginNotice = 'Sign in to complete your order.';
       return;
     }
     this.checkoutError = '';
@@ -897,19 +1272,18 @@ Alpine.data('dcApp', () => ({
       this.checkoutError = 'This shop is closed and cannot accept your order right now.';
       return;
     }
-    const code = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-    this.orderCode = code;
     this.pendingPaymentOrder = {
-      code,
       vendorId: vendor.id,
       vendor: vendor.name,
-      date: 'Just now',
-      createdAt: Date.now(),
       total: this.cartTotal(),
       paymentMethod: this.paymentMethod === 'momo' ? 'Mobile Money' : 'Card',
-      location: this.deliveryLocation.trim(),
       items: this.cart.items.map(item => ({
-        cartKey: item.cartKey || String(item.id),
+        menuItemId: Number(item.menuItemId ?? item.id),
+        quantity: Number(item.qty),
+        selections: {
+          template: item.templateSelections || {},
+          groups: item.customSelections || {},
+        },
         name: item.name,
         qty: item.qty,
         price: item.price,
@@ -948,69 +1322,57 @@ Alpine.data('dcApp', () => ({
     this.showPaymentModal = false;
     this.pendingPaymentOrder = null;
   },
-  completeMockPayment(result) {
+  async completeMockPayment(result) {
     const pending = this.pendingPaymentOrder;
     if (!pending || !['success', 'failure'].includes(result)) return;
-    let order;
-    if (pending.isRetry) {
-      order = this.orders.find(item => item.code === pending.code);
-      if (!order) {
-        this.checkoutError = 'The order for this payment attempt could not be found.';
-        this.showPaymentModal = false;
-        this.pendingPaymentOrder = null;
-        return;
+    this.loading = true;
+    this.checkoutError = '';
+    try {
+      const response = pending.isRetry
+        ? await this.apiRequest(`/orders/${encodeURIComponent(pending.code)}/demo-payment`, {
+          method: 'POST',
+          body: { result },
+        })
+        : await this.apiRequest('/orders', {
+          method: 'POST',
+          body: {
+            vendorId: pending.vendorId,
+            paymentMethod: this.paymentMethod,
+            paymentResult: result,
+            items: pending.items.map(item => ({
+              menuItemId: item.menuItemId,
+              quantity: item.quantity,
+              selections: item.selections,
+            })),
+          },
+        });
+      const order = response.order;
+      this.orderCode = order.code;
+      this.orders = [order, ...this.orders.filter(item => item.code !== order.code)];
+      if (result === 'success') {
+        if (!pending.isRetry) {
+          this.cart = { items: [], vendorId: null, vendorName: '' };
+        }
+        this.setView('order-confirmation');
+      } else {
+        this.setView('order-failed');
       }
-    } else {
-      order = { ...pending };
-      delete order.isRetry;
+      this.showPaymentModal = false;
+      this.pendingPaymentOrder = null;
+    } catch (error) {
+      this.checkoutError = error.message;
+      this.apiError = error.message;
+    } finally {
+      this.loading = false;
     }
-    order.payment = result === 'success' ? 'successful' : 'failed';
-    order.status = result === 'success' ? 'pending' : 'cancelled';
-    order.paymentConfirmed = false;
-    order.createdAt = Date.now();
-    order.date = result === 'success' ? 'Just now' : 'Payment failed just now';
-    if (!pending.isRetry) this.orders.unshift(order);
-
-    if (result === 'success') {
-      const vendorOrder = this.vendorOrders.find(item => item.code === order.code);
-      const vendorOrderValues = {
-        vendorId: order.vendorId,
-        customer: this.user?.name || this.profileName,
-        phone: this.profilePhone,
-        location: order.location,
-        items: order.items.map(item => ({ ...item })),
-        total: order.total,
-        status: 'pending',
-        payment: 'successful',
-        paymentConfirmed: false,
-        accepted: false,
-        time: 'Just now',
-        createdAt: order.createdAt,
-      };
-      if (vendorOrder) Object.assign(vendorOrder, vendorOrderValues);
-      else this.vendorOrders.unshift({ code: order.code, ...vendorOrderValues });
-      const retainedCartMatchesOrder = pending.isRetry
-        && this.cart.vendorId === order.vendorId
-        && this.cart.items.length === order.items.length
-        && order.items.every(orderItem => this.cart.items.some(cartItem =>
-          cartItem.name === orderItem.name
-          && cartItem.qty === orderItem.qty
-          && cartItem.price === orderItem.price
-          && (cartItem.addonsSummary || '') === (orderItem.addonsSummary || '')
-        ));
-      if (!pending.isRetry || retainedCartMatchesOrder) {
-        this.cart = { items: [], vendorId: null, vendorName: '' };
-      }
-      this.setView('order-confirmation');
-    } else {
-      this.setView('order-failed');
-    }
-    this.syncOrders();
-    this.showPaymentModal = false;
-    this.pendingPaymentOrder = null;
   },
   copyOrderCode() {
     navigator.clipboard.writeText(this.orderCode).then(() => alert('Copied: ' + this.orderCode));
+  },
+  copyPickupCode() {
+    const order = this.orders.find(item => item.code === this.orderCode);
+    if (!order?.pickupCode || order.status !== 'ready') return;
+    navigator.clipboard.writeText(order.pickupCode).then(() => alert('Pickup code copied.'));
   },
 
   // --- Status helpers ---
@@ -1019,59 +1381,73 @@ Alpine.data('dcApp', () => ({
       pending: 'bg-light-secondary-container text-light-on-secondary-container',
       confirmed: 'bg-light-primary-container text-light-on-primary-container',
       preparing: 'bg-light-primary-container text-light-on-primary-container',
-      out_for_delivery: 'bg-light-secondary-container text-light-on-secondary-container',
-      delivered: 'bg-success bg-opacity-10 text-success',
-      cancelled: 'bg-light-error-container text-light-on-error-container',
+      ready: 'bg-light-secondary-container text-light-on-secondary-container',
+      collected: 'bg-success bg-opacity-10 text-success',
     };
     return m[s] || '';
   },
-  nextStatus(s) {
-    const order = ['confirmed', 'preparing', 'out_for_delivery', 'delivered'];
-    const i = order.indexOf(s);
-    if (i < 0) return 'Start preparing';
-    return order[i + 1]
-      ? order[i + 1].split('_').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')
-      : 'Delivered';
+  nextOrderStatus(order) {
+    if (order.status === 'confirmed') return 'preparing';
+    if (order.status === 'preparing') return 'ready';
+    return null;
   },
-  confirmVendorPayment(order) {
-    if (!order || order.payment !== 'successful' || order.paymentConfirmed) return;
-    order.paymentConfirmed = true;
-    const customerOrder = this.orders.find(item => item.code === order.code);
-    if (customerOrder) {
-      customerOrder.paymentConfirmed = true;
-      this.addOrderNotification(customerOrder, 'payment_confirmed');
+  nextStatus(order) {
+    const next = this.nextOrderStatus(order);
+    if (next === 'preparing') return 'Start preparing';
+    if (next === 'ready') return 'Ready for pickup';
+    return '';
+  },
+  async acceptVendorOrder(order) {
+    if (!order || order.payment !== 'successful' || order.accepted || order.status !== 'pending') return;
+    try {
+      const response = await this.apiRequest(`/vendor/orders/${encodeURIComponent(order.code)}/status`, {
+        method: 'PATCH',
+        body: { status: 'confirmed' },
+      });
+      this.vendorOrders = this.vendorOrders.map(item => item.code === order.code ? response.order : item);
+    } catch (error) {
+      this.apiError = error.message;
     }
-    this.syncOrders();
   },
-  acceptVendorOrder(order) {
-    if (!order || !order.paymentConfirmed || order.accepted || order.status !== 'pending') return;
-    order.accepted = true;
-    order.status = 'confirmed';
-    const customerOrder = this.orders.find(item => item.code === order.code);
-    if (customerOrder && customerOrder.status !== 'cancelled') {
-      customerOrder.status = 'confirmed';
-      this.addOrderNotification(customerOrder, 'confirmed');
+  async advanceStatus(o) {
+    if (!o || !o.accepted) return;
+    const next = this.nextOrderStatus(o);
+    if (!next) return;
+    try {
+      const response = await this.apiRequest(`/vendor/orders/${encodeURIComponent(o.code)}/status`, {
+        method: 'PATCH',
+        body: { status: next },
+      });
+      this.vendorOrders = this.vendorOrders.map(item => item.code === o.code ? response.order : item);
+    } catch (error) {
+      this.apiError = error.message;
     }
-    this.syncOrders();
   },
-  advanceStatus(o) {
-    if (!o || !o.accepted || ['delivered', 'cancelled'].includes(o.status)) return;
-    const order = ['confirmed', 'preparing', 'out_for_delivery', 'delivered'];
-    const i = order.indexOf(o.status);
-    if (i < 0 || i >= order.length - 1) return;
-    o.status = order[i + 1];
-
-    const customerOrder = this.orders.find(item => item.code === o.code);
-    if (!customerOrder || customerOrder.status === 'cancelled') {
-      this.syncOrders();
+  async verifyPickupCode(order) {
+    if (!order || order.fulfillmentType !== 'pickup' || order.status !== 'ready') return;
+    try {
+      const response = await this.apiRequest(`/vendor/orders/${encodeURIComponent(order.code)}/status`, {
+        method: 'PATCH',
+        body: { status: 'collected', pickupCode: order.pickupCodeEntry?.trim() || '' },
+      });
+      this.vendorOrders = this.vendorOrders.map(item => item.code === order.code ? response.order : item);
+    } catch (error) {
+      order.pickupCodeError = error.message;
+    }
+  },
+  printableOrderTime(order) {
+    if (Number.isFinite(Number(order.createdAt)) && Number(order.createdAt) > 0) {
+      return new Date(Number(order.createdAt)).toLocaleString();
+    }
+    return order.time || order.date || 'Time unavailable';
+  },
+  printOrder(order) {
+    if (!order?.code || !Array.isArray(order.items)) {
+      console.error('Cannot print an order without an order reference and item list.');
       return;
     }
-    const customerStatusIndex = order.indexOf(customerOrder.status);
-    if (customerStatusIndex < i + 1) {
-      customerOrder.status = o.status;
-      this.addOrderNotification(customerOrder, o.status);
-    }
-    this.syncOrders();
+    this.printOrderData = order;
+    window.requestAnimationFrame(() => window.print());
   },
 
 }));

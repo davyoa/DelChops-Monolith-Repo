@@ -1,240 +1,79 @@
-# Food Ordering Database — MVP Developer Guide
+# Delta Chops Database Guide
 
-**Schema Version:** 1.0 (MVP)  
-**Database:** `food_ordering` (MySQL 8.0+, InnoDB)  
-**Character Set:** `utf8mb4_unicode_ci`
+**Database:** MySQL 8.0+, InnoDB, `utf8mb4`
 
----
+## Simple database commands
 
-## Tables Overview (7 Tables)
-
-| Table | Purpose | Rows (est.) |
-|-------|---------|-------------|
-| `users` | All people: customers, vendors, admins | 10K–1M |
-| `user_sessions` | Active login sessions (token hashes) | ~active users |
-| `password_reset_tokens` | Forgot-password flow (single-use) | ~daily resets |
-| `vendors` | Restaurants/sellers | 100–10K |
-| `food_items` | Menu items per vendor | 1K–100K |
-| `orders` | Customer orders | 10K–1M |
-| `order_items` | Line items per order (price snapshots) | 3× orders |
-| `payments` | Payment per order | ~orders |
-| `notifications` | Outbound email/SMS/push | 5× orders |
-
----
-
-## Entity Relationships
-
-```
-users 1──1 vendors (owner)
-users 1──∞ orders (customer)
-vendors 1──∞ food_items
-vendors 1──∞ orders
-orders 1──∞ order_items
-orders 1──1 payments
-users 1──∞ notifications
-users 1──∞ user_sessions
-users 1──∞ password_reset_tokens
-```
-
----
-
-## Quick Reference — Columns You'll Use
-
-### `users`
-```sql
-user_id (PK), email (UNIQUE), password_hash, first_name, last_name, phone
-role ENUM('customer','vendor','admin')
-is_active, email_verified_at, last_login_at, created_at
-```
-
-### `vendors`
-```sql
-vendor_id (PK), user_id (UNIQUE FK → users), name, address, phone
-is_active, created_at
-```
-
-### `food_items`
-```sql
-item_id (PK), vendor_id (FK), name, price, description, image_url
-is_available, created_at
-```
-
-### `orders`
-```sql
-order_id (PK), order_code (UNIQUE), user_id (FK), vendor_id (FK)
-status ENUM('pending','confirmed','preparing','out_for_delivery','delivered','cancelled')
-total_amount, delivery_address, created_at, updated_at
-```
-
-### `order_items`
-```sql
-order_item_id (PK), order_id (FK), item_id (FK)
-name (snapshot), price (snapshot), quantity
-```
-
-### `payments`
-```sql
-payment_id (PK), order_id (UNIQUE FK), status ENUM('pending','successful','failed','refunded')
-provider VARCHAR(50), amount, transaction_ref, created_at, completed_at
-```
-
-### `notifications`
-```sql
-notification_id (PK), user_id (FK), type VARCHAR(50), channel ENUM('email','sms','push')
-subject, body, status ENUM('pending','sent','failed')
-provider_msg_id, error_message, sent_at, created_at
-```
-
-### `user_sessions`
-```sql
-session_id (PK), user_id (FK), token_hash BINARY(32) (SHA-256 of token)
-expires_at, revoked_at, created_at
-```
-
-### `password_reset_tokens`
-```sql
-token_id (PK), user_id (FK), token_hash BINARY(32)
-expires_at, used_at, created_at
-```
-
----
-
-## Security Notes (Important)
-
-| Table | What's Protected |
-|-------|------------------|
-| `users` | `password_hash` only (Argon2id/bcrypt), never plaintext |
-| `user_sessions` | Stores `SHA-256(token)`, not raw token; check `expires_at` AND `revoked_at IS NULL` |
-| `password_reset_tokens` | Stores `SHA-256(token)`, single-use via `used_at`, expires |
-| `notifications` | No secrets in `body`/`subject`; `provider_msg_id` for debugging only |
-
-**Backend rules:**
-- Always hash tokens with SHA-256 before storing/querying
-- Delete expired sessions/resets periodically (cron)
-- Never log `password_hash`, `token_hash`, or payment secrets
-
----
-
-## Common Queries (Copy-Paste Ready)
-
-### Get customer's order history
-```sql
-SELECT o.order_id, o.order_code, o.status, o.total_amount, o.created_at,
-       v.name AS vendor_name
-FROM orders o
-JOIN vendors v ON o.vendor_id = v.vendor_id
-WHERE o.user_id = ?
-ORDER BY o.created_at DESC LIMIT 20;
-```
-
-### Vendor: today's orders
-```sql
-SELECT o.order_code, o.status, o.total_amount, o.created_at,
-       CONCAT(u.first_name, ' ', u.last_name) AS customer_name
-FROM orders o
-JOIN users u ON o.user_id = u.user_id
-WHERE o.vendor_id = ? AND DATE(o.created_at) = CURDATE()
-ORDER BY o.created_at DESC;
-```
-
-### Menu for vendor (available only)
-```sql
-SELECT item_id, name, price, description, image_url
-FROM food_items
-WHERE vendor_id = ? AND is_available = TRUE
-ORDER BY name;
-```
-
-### Order with items (receipt)
-```sql
-SELECT o.*, oi.name, oi.price, oi.quantity, (oi.price * oi.quantity) AS line_total
-FROM orders o
-JOIN order_items oi ON o.order_id = oi.order_id
-WHERE o.order_id = ?;
-```
-
-### Pending notifications to send
-```sql
-SELECT * FROM notifications
-WHERE status = 'pending'
-ORDER BY created_at LIMIT 100;
-```
-
----
-
-## Status Flows
-
-### Order Status
-```
-pending → confirmed → preparing → out_for_delivery → delivered
-              ↘ cancelled                    ↘ cancelled
-```
-
-### Payment Status
-```
-pending → successful
-      ↘ failed
-successful → refunded
-```
-
-### Notification Status
-```
-pending → sent
-      ↘ failed
-```
-
----
-
-## Indexes (Already Defined)
-
-| Table | Index | Use Case |
-|-------|-------|----------|
-| `orders` | `idx_orders_user` | Customer order history |
-| `orders` | `idx_orders_vendor` | Vendor dashboard |
-| `orders` | `idx_orders_status` | Filter by status |
-| `food_items` | `idx_items_vendor` | Vendor menu |
-| `order_items` | `idx_order_items_order` | Order receipt |
-| `notifications` | `idx_notifications_user_status` | User notification center |
-| `notifications` | `idx_notifications_pending` | Worker queue |
-| `user_sessions` | `idx_sessions_user_expires` | Session validation |
-| `password_reset_tokens` | `idx_reset_tokens_user_expires` | Token validation |
-
----
-
-## To Create Fresh Database
+Create the MySQL database first and set its connection values in `.env`. Then:
 
 ```bash
-mysql -u root -p < database.sql
+npm run db:setup
+npm run db:seed
 ```
 
----
+`db:setup` executes `database.sql`, which creates the application tables. `db:seed` separately executes the sample inserts in `database_seed.sql`. Neither command runs automatically when the app starts.
 
-## Notification Types (for `notifications.type`)
+The schema uses `CREATE TABLE IF NOT EXISTS`, and seed inserts skip existing matching rows. The seed is intended for local/demo databases; it is blocked when `NODE_ENV=production`. If you need a completely clean local database, recreate it in MySQL and run both commands again.
 
-| Type | Trigger | Channel |
-|------|---------|---------|
-| `order_confirmed` | Order confirmed by vendor | email, sms |
-| `order_preparing` | Vendor starts cooking | push |
-| `order_out_for_delivery` | Courier picks up | email, sms, push |
-| `order_delivered` | Marked delivered | email, push |
-| `order_cancelled` | Cancelled by user/vendor | email, sms |
-| `payment_successful` | Payment completed | email |
-| `payment_failed` | Payment failed | email, sms |
-| `vendor_new_order` | New order placed | email, push |
+## Tables
 
----
+| Table | Purpose |
+| --- | --- |
+| `users` | Customer accounts; a user can also own one vendor shop |
+| `user_sessions` | Hashed, expiring login session tokens |
+| `vendors` | Shop details, hours, categories, and open status |
+| `menu_items` | Vendor-owned menu items and base prices |
+| `menu_customization_groups` | Single, multiple, or quantity-based option groups |
+| `menu_customization_options` | Vendor-defined options and their prices |
+| `vendor_favorites` | Customer shop favourites |
+| `menu_favorites` | Customer menu-item favourites |
+| `orders` | Order ownership, pickup location, status, payment status, and totals |
+| `order_items` | Immutable item, price, quantity, and customization snapshots |
+| `payments` | Demo payment attempts associated with orders |
+| `notifications` | Persisted customer updates for order status changes |
 
-## What's NOT in MVP (Add Later)
+## Relationships
 
-- Delivery partners / courier assignment
-- Food categories
-- Refunds table (track in `payments`)
-- Audit logs / login attempts
-- Soft deletes (`deleted_at`)
-- Optimistic locking (`version`)
-- Idempotency keys
-- Multi-role per user (single `role` ENUM only)
+```text
+users 1──1 vendors
+users 1──∞ user_sessions
+users 1──∞ orders
+vendors 1──∞ menu_items
+vendors 1──∞ orders
+menu_items 1──∞ menu_customization_groups
+menu_customization_groups 1──∞ menu_customization_options
+orders 1──∞ order_items
+orders 1──∞ payments
+orders 1──∞ notifications
+```
 
----
+## Demo data
 
-*Keep this guide in sync with `database.sql`*
+`database_seed.sql` inserts two ready-to-use accounts, a Ghanaian campus shop, five sample menu items, and customization groups/options for the Jollof and Waakye dishes.
+
+| Workspace | Email | Password |
+| --- | --- | --- |
+| Vendor | `demo-vendor@example.test` | `DemoVendor123!` |
+| Customer | `demo-customer@example.test` | `DemoCustomer123!` |
+
+These are public test credentials. Use them only in a local/demo database. No sample orders are inserted; place an order through the customer workspace to exercise checkout and pickup-code generation.
+
+## Order and payment behavior
+
+- The first release is pickup-only. An order snapshots the shop's pickup location and the selected menu item names, prices, quantities, and customizations.
+- The API calculates prices from current menu records and option definitions; it does not trust prices sent by the browser.
+- Payment attempts are simulated and stored in `payments`. No card or Mobile Money details are collected, and no real payment provider is connected.
+- An order is visible in the vendor queue only after payment succeeds. Retrying a failed payment adds a payment attempt to the same order.
+- Order states progress `pending → confirmed → preparing → ready → collected`. The API creates a customer notification for each vendor status transition.
+- Production and newly placed test orders use system-generated pickup codes. Codes are stored encrypted for customer display when an order is ready and HMAC-hashed for vendor verification.
+
+## Security and operations
+
+- Passwords are hashed with bcrypt. Demo password hashes are precomputed in the seed SQL; the login passwords above are for testing only.
+- Session tokens are random, sent in HttpOnly cookies, and stored in the database only as SHA-256 hashes.
+- Use HTTPS in production and configure the database connection/pool according to the chosen hosting provider. The Express app is reusable in serverless deployments; no provider-specific deployment configuration is assumed.
+- Set `PICKUP_CODE_ENCRYPTION_KEY` to a securely generated 32-byte key encoded as 64 hexadecimal characters. Keep it stable; changing it makes existing pickup codes unreadable and unverifiable.
+- Configure database credentials, session lifetime, pickup-code encryption, and demo-payment behavior through `.env.example`. Demo payments default to disabled in production unless `DEMO_PAYMENTS_ENABLED=true`.
+- Do not log passwords, session tokens, pickup codes, encryption keys, or payment secrets.
+
+`GET /api/health` checks that the app is serving requests. `GET /api/health/ready` also checks the database connection.
